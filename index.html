@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houghton and South Range snow and cams</title>
+<meta name="description" content="Live Houghton, Michigan webcams, measured snowfall and snow depth, and the National Weather Service snow forecast for Houghton, South Range and the Keweenaw.">
+<meta property="og:title" content="Houghton and South Range snow and cams">
+<meta property="og:description" content="Live webcams, measured snow and the snow forecast for Houghton and South Range, Michigan.">
+<meta name="theme-color" content="#0f1720">
+<style>
+:root{--bg:#0f1720;--card:#18232f;--line:#2a3948;--ink:#e8eef4;--mute:#93a4b5;--snow:#7cc4ff;--hi:#ffd166;--bad:#ff8a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:18px 20px 10px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:24px}
+h2{margin:0 0 10px;font-size:17px}
+h3{margin:0 0 6px;font-size:15px}
+.sub{color:var(--mute);font-size:13px}
+main{padding:0 20px 40px;display:grid;gap:18px;max-width:1500px;margin:0 auto}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.svr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;text-decoration:none;background:var(--snow);color:#06202f;border-radius:8px;padding:12px 16px}
+.svr b{font-size:16px}.svr span{font-size:13px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cam{background:#000;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.cam iframe,.cam img{display:block;width:100%;aspect-ratio:16/9;border:0;object-fit:cover;background:#000}
+.cam .cap{padding:7px 10px;background:var(--card);font-size:13px;display:flex;justify-content:space-between;gap:8px}
+a{color:var(--snow)}
+button{background:var(--snow);color:#06202f;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+.trip{background:#1d2c3a;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.trip b{color:var(--hi)}
+.big{font-size:30px;font-weight:700;color:var(--snow);line-height:1.1}
+.stats{display:flex;flex-wrap:wrap;gap:18px;margin:8px 0 12px}
+.stat .lab{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;min-width:0}
+.bar i{display:block;width:100%;background:var(--snow);border-radius:3px 3px 0 0;min-height:1px}
+.bar.trip-day i{background:var(--hi)}
+.bar span{color:var(--mute);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500}
+.note{color:var(--mute);font-size:12.5px;margin-top:8px}
+.err{color:var(--bad);font-size:13px}
+.periods p{margin:6px 0;font-size:13.5px}
+.periods b{color:var(--hi)}
+.banner{border-radius:8px;padding:10px 14px;font-size:14px;border:1px solid var(--line);background:var(--card)}
+.banner.alert{border-color:var(--bad);color:var(--bad)}
+.avy{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.avy .chip{font-weight:800;font-size:20px;padding:10px 16px;border-radius:8px;color:#111;text-transform:uppercase}
+.outlook{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.outlook img{width:100%;border-radius:6px;background:#fff;display:block}
+details.more{margin-top:8px;font-size:13.5px}details.more summary{cursor:pointer;color:var(--snow)}
+@media(max-width:600px){header{padding:14px 12px 8px}main{padding:0 10px 30px}section{padding:12px}.bars{gap:3px}.bar{font-size:10.5px}h1{font-size:21px}}
+ul.links{margin:0;padding-left:18px;columns:2 300px}
+ul.links li{margin:3px 0}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Houghton and South Range snow and cams</h1>
+    <div class="sub">Live cameras, measured snowfall and snow depth, and the National Weather Service snow forecast for Houghton, South Range and the Keweenaw. <span id="stamp"></span></div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button id="refresh">Refresh everything</button>
+  </div>
+</header>
+<main>
+<div id="alerts"></div>
+<section>
+  <h2>Right now at Houghton County Airport</h2>
+  <div id="now" class="sub">Loading…</div>
+</section>
+
+<section>
+  <h2>Houghton cameras (Michigan Tech)</h2>
+  <div class="banner" style="margin-bottom:12px"><b>Camera showing black?</b> Reload the page once or twice, or tap "Refresh everything" at the top. It usually comes up.</div>
+  <div class="grid3">
+    <div class="cam"><img data-c="lift-bridge" alt="Portage Lake Lift Bridge"><div class="cap"><span>Portage Lake Lift Bridge</span><a href="https://www.mtu.edu/webcams/bridge/" target="_blank" rel="noopener">live video</a></div></div>
+    <div class="cam"><img data-c="college-avenue-view" alt="College Avenue, Houghton"><div class="cap"><span>College Avenue, Houghton</span><a href="https://www.mtu.edu/webcams/view/" target="_blank" rel="noopener">live video</a></div></div>
+    <div class="cam"><img data-c="keweenaw-waterway-west-via-glrc" alt="Keweenaw Waterway, looking west"><div class="cap"><span>Keweenaw Waterway, looking west</span><a href="https://www.mtu.edu/webcams/glrc-west/" target="_blank" rel="noopener">live video</a></div></div>
+    <div class="cam"><img data-c="mont-ripley" alt="Mont Ripley ski hill"><div class="cap"><span>Mont Ripley ski hill</span><a href="https://www.mtu.edu/webcams/ripley/" target="_blank" rel="noopener">live video</a></div></div>
+    <div class="cam"><img data-c="ski-hill" alt="On the Mont Ripley hill"><div class="cap"><span>On the Mont Ripley hill</span><a href="https://www.mtu.edu/webcams/ski-hill/" target="_blank" rel="noopener">live video</a></div></div>
+    <div class="cam"><img data-c="tech-trails-view-1" alt="Tech Trails, view 1"><div class="cap"><span>Tech Trails, view 1</span><a href="https://www.mtu.edu/webcams/trail1/" target="_blank" rel="noopener">live video</a></div></div>
+    <div class="cam"><img data-c="tech-trails-view-2" alt="Tech Trails, view 2"><div class="cap"><span>Tech Trails, view 2</span><a href="https://www.mtu.edu/webcams/trail2/" target="_blank" rel="noopener">live video</a></div></div>
+  </div>
+  <p class="note">These are Michigan Tech's cameras. Each picture is the newest still image and reloads here every minute; "live video" opens Michigan Tech's stream in a new tab. No public camera turned up in South Range itself.</p>
+</section>
+
+<section>
+  <h2>Forecast snow (National Weather Service)</h2>
+  <div class="grid2">
+    <div id="fc-sr"><h3>South Range</h3><div class="sub">Loading…</div></div>
+    <div id="fc-ho"><h3>Houghton</h3><div class="sub">Loading…</div></div>
+    <div id="fc-tl"><h3>Twin Lakes</h3><div class="sub">Loading…</div></div>
+    <div id="fc-ca"><h3>Calumet</h3><div class="sub">Loading…</div></div>
+  </div>
+  <p class="note">Daily totals add up the NWS gridded snowfall amounts by Eastern-time day, for as many days as the Marquette office has issued snow amounts (usually about three). The written forecast under each town runs the full week.</p>
+  <h3 style="margin-top:14px">Expected snowfall map, NWS Marquette</h3>
+  <a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener"><img id="stormmap" alt="NWS Marquette expected snowfall map" style="width:100%;max-width:820px;border-radius:8px;display:block"></a>
+</section>
+
+<section>
+  <h2>Recent snow, measured</h2>
+  <div class="grid2">
+    <div id="ob-US1MIHG0021"><h3>Atlantic Mine 3.9 NW</h3><div class="sub">Loading…</div></div>
+    <div id="ob-US1MIHG0001"><h3>Houghton 1.6 ESE</h3><div class="sub">Loading…</div></div>
+    <div id="ob-206780"><h3>Quincy Hill</h3><div class="sub">Loading…</div></div>
+    <div id="ob-204668"><h3>Calumet-Tamarack</h3><div class="sub">Loading…</div></div>
+  </div>
+  <p class="note">Daily reports from volunteer and cooperative weather observers, through the NOAA regional climate centers. Atlantic Mine is the reporting station closest to South Range. Each report is taken in the morning and covers the previous 24 hours, so today's usually shows up later in the day. "T" is a trace and "–" means no report that day.</p>
+  <h3 style="margin-top:14px">Snow depth map (NOAA snow model)</h3>
+  <a href="https://www.nohrsc.noaa.gov/nsa/" target="_blank" rel="noopener"><img id="depthmap" alt="NOAA modeled snow depth, northern Great Lakes" style="width:100%;max-width:820px;border-radius:8px;display:block"></a>
+  <p class="note" id="depthnote">This map is a NOAA model estimate, not a measurement.</p>
+</section>
+
+<section>
+  <h2>Looking further out (NOAA Climate Prediction Center)</h2>
+  <div class="outlook">
+    <a href="https://www.cpc.ncep.noaa.gov/products/predictions/610day/" target="_blank" rel="noopener"><img data-o="610day/610prcp.new.gif" alt="6 to 10 day precipitation outlook"></a>
+    <a href="https://www.cpc.ncep.noaa.gov/products/predictions/814day/" target="_blank" rel="noopener"><img data-o="814day/814prcp.new.gif" alt="8 to 14 day precipitation outlook"></a>
+    <a href="https://www.cpc.ncep.noaa.gov/products/predictions/610day/" target="_blank" rel="noopener"><img data-o="610day/610temp.new.gif" alt="6 to 10 day temperature outlook"></a>
+    <a href="https://www.cpc.ncep.noaa.gov/products/predictions/814day/" target="_blank" rel="noopener"><img data-o="814day/814temp.new.gif" alt="8 to 14 day temperature outlook"></a>
+  </div>
+  <p class="note">Odds of wetter or drier, and warmer or colder, than normal for days 6 to 10 and 8 to 14. Green over the Upper Peninsula means better odds of snow.</p>
+</section>
+
+<section>
+  <h2>Go to the source</h2>
+  <ul class="links">
+    <li><a href="https://www.visitkeweenaw.com/outdoors/winter-activities/snowfall-trail-conditions/" target="_blank" rel="noopener">Visit Keweenaw snowfall and trail conditions</a></li>
+    <li><a href="https://www.michigan.gov/snowmobiling" target="_blank" rel="noopener">Michigan DNR snowmobiling</a></li>
+    <li><a href="https://forecast.weather.gov/MapClick.php?lat=47.0702&lon=-88.6432" target="_blank" rel="noopener">NWS point forecast, South Range</a></li>
+    <li><a href="https://forecast.weather.gov/MapClick.php?lat=47.1211&lon=-88.5694" target="_blank" rel="noopener">NWS point forecast, Houghton</a></li>
+    <li><a href="https://www.weather.gov/mqt/" target="_blank" rel="noopener">NWS Marquette</a></li>
+    <li><a href="https://www.mtu.edu/webcams/" target="_blank" rel="noopener">Michigan Tech webcams</a></li>
+    <li><a href="https://stxley.github.io/cooke-city-snow/" target="_blank" rel="noopener">Cooke City snow and cams</a></li>
+    <li><a href="https://stxley.github.io/star-valley-snow/" target="_blank" rel="noopener">Star Valley snow and cams</a></li>
+  </ul>
+</section>
+</main>
+
+<script>
+const TZ='America/Detroit';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const dayLab=k=>{const d=new Date(k+'T12:00:00Z');return d.toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+' '+(d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+const inTrip=()=>false;
+const fmt=(v,d=1)=>v==null||isNaN(v)?'–':Number(v).toFixed(d);
+
+
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now()}else if(hiddenAt&&Date.now()-hiddenAt>45000){hiddenAt=0;loadAll()}});
+window.addEventListener('pageshow',e=>{if(e.persisted)loadAll()});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*=".jpg"]');if(a)a.href=a.href.split('?')[0]+'?'+Date.now()});
+const fresh=u=>u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now();
+
+function cams(){document.querySelectorAll('img[data-c]').forEach(i=>{i.src='https://www.mtu.edu/mtu_resources/php/webcams/cache/'+i.dataset.c+'.jpg?'+Date.now()})}
+function maps(){
+  $('stormmap').src='https://www.weather.gov/images/mqt/winter/StormTotalSnow.jpg?'+Date.now();
+  const im=$('depthmap'),url=d=>{const y=d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'),k=y+String(d.getUTCDate()).padStart(2,'0');return 'https://www.nohrsc.noaa.gov/snow_model/images/full/Northern_Great_Lakes/nsm_depth/'+y+'/nsm_depth_'+k+'05_Northern_Great_Lakes.jpg'};
+  let back=0;const set=()=>{const d=new Date(Date.now()-back*864e5);im.src=url(d);$('depthnote').textContent='This map is a NOAA model estimate, not a measurement. Map date: '+dayLab(d.toISOString().slice(0,10))+'.'};
+  im.onerror=()=>{if(back<3){back++;set()}};set();
+}
+async function getJSON(u,ms=20000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{headers:{Accept:'application/geo+json, application/json'},signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){throw new Error(e.name==='AbortError'?'no answer':e.message)}finally{clearTimeout(t)}}
+
+
+
+async function forecast(elId,title,lat,lon){
+  const el=$(elId);
+  try{
+    const pt=await getJSON('https://api.weather.gov/points/'+lat+','+lon);
+    const [grid,fc]=await Promise.all([getJSON(pt.properties.forecastGridData),getJSON(pt.properties.forecast)]);
+    const elevFt=Math.round(grid.properties.elevation.value*3.28084/10)*10;
+    const byDay={};
+    for(const v of grid.properties.snowfallAmount.values){
+      const k=dayKey(new Date(v.validTime.split('/')[0]));
+      byDay[k]=(byDay[k]||0)+(v.value||0)/25.4;
+    }
+    const today=dayKey(new Date());const keys=Object.keys(byDay).sort().filter(k=>k>=today);if(!keys.length)throw new Error('no snow amounts issued yet');
+    const total=keys.reduce((s,k)=>s+byDay[k],0);
+    const max=Math.max(1,...keys.map(k=>byDay[k]));
+    const bars=keys.map(k=>'<div class="bar'+(inTrip(k)?' trip-day':'')+'"><b>'+fmt(byDay[k])+'"</b><i style="height:'+(byDay[k]/max*75)+'%"></i><span>'+dayLab(k)+'</span></div>').join('');
+    const pp=fc.properties.periods.map(p=>'<p><b>'+esc(p.name)+':</b> '+esc(p.detailedForecast)+'</p>');const periods=pp.slice(0,2).join('')+'<details class="more"><summary>Rest of the week</summary>'+pp.slice(2).join('')+'</details>';
+    const upd=new Date(grid.properties.updateTime).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    el.innerHTML='<h3>'+esc(title)+' <span class="sub">NWS grid cell at about '+elevFt.toLocaleString()+' ft</span></h3>'+
+      '<div class="stats"><div class="stat"><div class="lab">Forecast total, '+dayLab(keys[0])+' to '+dayLab(keys[keys.length-1])+'</div><div class="big">'+fmt(total)+'"</div></div></div>'+
+      '<div class="bars">'+bars+'</div><div class="periods" style="margin-top:12px">'+periods+'</div>'+
+      '<div class="note">NWS Marquette forecast, updated '+esc(upd)+' Eastern.</div>';
+    return keys;
+  }catch(e){
+    el.innerHTML='<h3>'+esc(title)+'</h3><div class="err">Could not load the NWS forecast ('+esc(e.message)+'). Use the NWS links at the bottom.</div>';
+    return [];
+  }
+}
+
+
+
+async function nowObs(){
+  const el=$('now');
+  try{
+    const o=await getJSON('https://api.weather.gov/stations/KCMX/observations/latest');const p=o.properties;
+    const F=c=>c==null?null:Math.round(c*9/5+32),mph=k=>k==null?null:Math.round(k*0.621371);
+    const t=new Date(p.timestamp).toLocaleString('en-US',{timeZone:TZ,weekday:'short',hour:'numeric',minute:'2-digit'});
+    const bits=[];if(p.windChill&&p.windChill.value!=null)bits.push('wind chill '+F(p.windChill.value)+'°F');if(p.windSpeed&&p.windSpeed.value!=null)bits.push('wind '+mph(p.windSpeed.value)+' mph'+(p.windGust&&p.windGust.value!=null?', gusts '+mph(p.windGust.value):''));
+    el.className='';
+    el.innerHTML='<div class="stats"><div class="stat"><div class="lab">Temperature</div><div class="big">'+(F(p.temperature.value)==null?'–':F(p.temperature.value)+'°F')+'</div></div><div class="stat"><div class="lab">Sky</div><div class="big" style="font-size:22px">'+esc(p.textDescription||'–')+'</div></div></div><div class="note">'+esc(bits.join(' · '))+(bits.length?'. ':'')+'Observed '+esc(t)+' Eastern.</div>';
+  }catch(e){el.className='err';el.textContent='Could not load current conditions ('+e.message+').'}
+}
+async function alerts(){
+  try{
+    const seen={},out=[];
+    for(const pt of ['47.1211,-88.5694','47.0702,-88.6432']){
+      const a=await getJSON('https://api.weather.gov/alerts/active?point='+pt);
+      for(const f of a.features||[]){if(seen[f.properties.id])continue;seen[f.properties.id]=1;out.push('<div class="banner alert" style="margin-bottom:8px"><b>'+esc(f.properties.event)+'</b>: '+esc(f.properties.headline||'')+'</div>')}
+    }
+    $('alerts').innerHTML=out.join('');
+  }catch(e){$('alerts').innerHTML=''}
+}
+function outlooks(){document.querySelectorAll('img[data-o]').forEach(i=>{i.src='https://www.cpc.ncep.noaa.gov/products/predictions/'+i.dataset.o+'?'+new Date().toISOString().slice(0,10)})}
+
+
+const OB=['US1MIHG0021','US1MIHG0001','206780','204668'];
+const title=n=>String(n).toLowerCase().replace(/(^|[\s-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Nw|Ne|Sw|Se|Ese|Ene|Wnw|Wsw|Nne|Nnw|Sse|Ssw)\b/g,m=>m.toUpperCase());
+const num=v=>v==='M'||v==null?null:v==='T'?0:+v;
+const show=(v,d)=>v==='M'||v==null?'–':v==='T'?'T':(+v).toFixed(d)+'"';
+async function obs(sid){
+  const el=$('ob-'+sid);
+  try{
+    const d=await getJSON('https://data.rcc-acis.org/StnData?sid='+sid+'&sdate='+dayKey(new Date(Date.now()-14*864e5))+'&edate='+dayKey(new Date())+'&elems=snow,snwd&meta=name,elev');
+    const rows=d.data||[],name=title(d.meta&&d.meta.name||sid),elev=d.meta&&d.meta.elev;
+    const sum=n=>{const r=rows.slice(-n).map(x=>num(x[1])).filter(v=>v!=null);return r.length?r.reduce((a,b)=>a+b,0):null};
+    const lastDepth=rows.slice().reverse().find(x=>x[2]!=='M'),lastAny=rows.slice().reverse().find(x=>x[1]!=='M'||x[2]!=='M');
+    const body=rows.slice().reverse().map(x=>'<tr><td>'+dayLab(x[0])+'</td><td>'+show(x[1],1)+'</td><td>'+show(x[2],0)+'</td></tr>').join('');
+    el.innerHTML='<h3>'+esc(name)+(elev?' <span class="sub">'+Math.round(elev).toLocaleString()+' ft</span>':'')+'</h3><div class="stats">'+
+      '<div class="stat"><div class="lab">Snow on the ground</div><div class="big">'+(lastDepth?show(lastDepth[2],0):'–')+'</div></div>'+
+      '<div class="stat"><div class="lab">New snow, last 3 / 7 / 14 reports</div><div class="big" style="font-size:22px">'+[3,7,14].map(n=>{const v=sum(n);return v==null?'–':v.toFixed(1)+'"'}).join(' / ')+'</div></div></div>'+
+      '<table><tr><th>Report date</th><th>New snow</th><th>Depth</th></tr>'+body+'</table>'+
+      '<div class="note">Latest report: '+(lastAny?dayLab(lastAny[0]):'none in the last two weeks')+(lastDepth&&lastAny&&lastDepth[0]!==lastAny[0]?'; latest depth reading: '+dayLab(lastDepth[0]):'')+'.</div>';
+  }catch(e){el.innerHTML='<h3>'+esc(sid)+'</h3><div class="err">Could not load this station ('+esc(e.message)+').</div>'}
+}
+const FC=[['fc-sr','South Range',47.0702,-88.6432],['fc-ho','Houghton',47.1211,-88.5694],['fc-tl','Twin Lakes',46.8908,-88.8593],['fc-ca','Calumet',47.2466,-88.454]];
+function data(){FC.forEach(a=>forecast(...a));OB.forEach(obs);nowObs();alerts()}
+function loadAll(){
+  cams();maps();outlooks();data();
+  $('stamp').textContent='Loaded '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';
+}
+$('refresh').addEventListener('click',loadAll);
+loadAll();
+setInterval(cams,60*1000);
+setInterval(data,30*60*1000);
+</script>
+</body>
+</html>
