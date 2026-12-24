@@ -23,6 +23,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:10px;p
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .svr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;text-decoration:none;background:var(--snow);color:#06202f;border-radius:8px;padding:12px 16px}
 .svr b{font-size:16px}.svr span{font-size:13px}
+.down{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;color:var(--mute);font-size:13px;background:#1d2c3a}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .cam{background:#000;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .cam iframe,.cam img{display:block;width:100%;aspect-ratio:16/9;border:0;object-fit:cover;background:#000}
@@ -77,8 +78,18 @@ ul.links li{margin:3px 0}
 </section>
 
 <section>
-  <h2>Houghton cameras (Michigan Tech)</h2>
+  <h2>Cameras</h2>
   <div class="banner" style="margin-bottom:12px"><b>Camera showing black?</b> Reload the page once or twice, or tap "Refresh everything" at the top. It usually comes up.</div>
+  <h3>Twin Lakes and Toivola</h3>
+  <div class="grid3">
+    <div class="cam"><iframe data-src="https://video.nest.com/embedded/live/4BKmS6XRiT?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Western UP Trail Reports camera, Toivola"></iframe>
+      <div class="cap"><span>Toivola, live video <span class="sub">(Western UP Trail Reports)</span></span><a href="https://video.nest.com/live/4BKmS6XRiT" target="_blank" rel="noopener">open</a></div></div>
+    <div class="cam"><img data-u="https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/712.jpg" alt="M-26 at Twin Lakes"><div class="cap"><span>M-26 at Twin Lakes <span class="sub">(Michigan DOT)</span></span><a href="https://mdotjboss.state.mi.us/docs/drive/camfiles/rwis/712.jpg" target="_blank" rel="noopener">open</a></div></div>
+    <div class="cam"><img data-u="https://kpr.uarhelp.com:6001/jpg/image.jpg?resolution=1024x768" alt="Krupp's Resort, Lake Roland"><div class="cap"><span>Krupp's Resort, Lake Roland <span class="sub">(Krupp's Resort)</span></span><a href="https://www.kruppsresortmi.com/play" target="_blank" rel="noopener">open</a></div></div>
+    <div class="cam"><img data-u="https://forum.johndee.com/webcam/twinlakes.jpg" alt="Twin Lakes"><div class="cap"><span>Twin Lakes <span class="sub">(John Dee)</span></span><a href="http://johndee.com/ncn/twinlakes_ncn.htm" target="_blank" rel="noopener">open</a></div></div>
+    <div class="cam"><img data-u="https://www.uarhosting.com/parkview/image.jpg" alt="Parkview Lodge and Grill, Twin Lakes"><div class="cap"><span>Parkview Lodge and Grill, Twin Lakes <span class="sub">(Parkview Lodge)</span></span><a href="http://www.parkviewlodgeandgrill.com/" target="_blank" rel="noopener">open</a></div></div>
+  </div>
+  <h3 style="margin-top:14px">Houghton (Michigan Tech)</h3>
   <div class="grid3">
     <div class="cam"><img data-c="lift-bridge" alt="Portage Lake Lift Bridge"><div class="cap"><span>Portage Lake Lift Bridge</span><a href="https://www.mtu.edu/webcams/bridge/" target="_blank" rel="noopener">live video</a></div></div>
     <div class="cam"><img data-c="college-avenue-view" alt="College Avenue, Houghton"><div class="cap"><span>College Avenue, Houghton</span><a href="https://www.mtu.edu/webcams/view/" target="_blank" rel="noopener">live video</a></div></div>
@@ -88,7 +99,7 @@ ul.links li{margin:3px 0}
     <div class="cam"><img data-c="tech-trails-view-1" alt="Tech Trails, view 1"><div class="cap"><span>Tech Trails, view 1</span><a href="https://www.mtu.edu/webcams/trail1/" target="_blank" rel="noopener">live video</a></div></div>
     <div class="cam"><img data-c="tech-trails-view-2" alt="Tech Trails, view 2"><div class="cap"><span>Tech Trails, view 2</span><a href="https://www.mtu.edu/webcams/trail2/" target="_blank" rel="noopener">live video</a></div></div>
   </div>
-  <p class="note">These are Michigan Tech's cameras. Each picture is the newest still image and reloads here every minute; "live video" opens Michigan Tech's stream in a new tab. No public camera turned up in South Range itself.</p>
+  <p class="note">The Toivola camera is live video. Every other picture is the newest still image and reloads here every minute. If a camera is not sending a picture, its frame says so and the "open" link still goes to the owner's page. On the Michigan Tech cameras, "live video" opens their stream in a new tab. No public camera turned up in South Range itself.</p>
 </section>
 
 <section>
@@ -160,7 +171,8 @@ window.addEventListener('pageshow',e=>{if(e.persisted)loadAll()});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*=".jpg"]');if(a)a.href=a.href.split('?')[0]+'?'+Date.now()});
 const fresh=u=>u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now();
 
-function cams(){document.querySelectorAll('img[data-c]').forEach(i=>{i.src='https://www.mtu.edu/mtu_resources/php/webcams/cache/'+i.dataset.c+'.jpg?'+Date.now()})}
+function stills(){document.querySelectorAll('img[data-c]').forEach(i=>{i.src='https://www.mtu.edu/mtu_resources/php/webcams/cache/'+i.dataset.c+'.jpg?'+Date.now()});document.querySelectorAll('img[data-u]').forEach(i=>{const u=i.dataset.u;i.style.display='';const m=i.parentNode.querySelector('.down');if(m)m.remove();i.onerror=()=>{i.style.display='none';if(!i.parentNode.querySelector('.down'))i.insertAdjacentHTML('beforebegin','<div class="down">This camera is not sending a picture right now.</div>')};i.src=u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now()})}
+function cams(){stills();document.querySelectorAll('iframe[data-src]').forEach(f=>{f.src=fresh(f.dataset.src)})}
 function maps(){
   $('stormmap').src='https://www.weather.gov/images/mqt/winter/StormTotalSnow.jpg?'+Date.now();
   const im=$('depthmap'),url=d=>{const y=d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'),k=y+String(d.getUTCDate()).padStart(2,'0');return 'https://www.nohrsc.noaa.gov/snow_model/images/full/Northern_Great_Lakes/nsm_depth/'+y+'/nsm_depth_'+k+'05_Northern_Great_Lakes.jpg'};
@@ -252,7 +264,7 @@ function loadAll(){
 }
 $('refresh').addEventListener('click',loadAll);
 loadAll();
-setInterval(cams,60*1000);
+setInterval(stills,60*1000);
 setInterval(data,30*60*1000);
 </script>
 </body>
