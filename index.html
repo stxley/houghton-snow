@@ -108,10 +108,24 @@ details.tbl summary{cursor:pointer;color:var(--ice);font-size:14px;margin:6px 0}
 ul.links{margin:0;padding-left:18px;columns:2 300px}
 ul.links li{margin:4px 0}
 @media(max-width:600px){main{padding:4px 12px 40px}main>section{padding:26px 0 22px}.bars{gap:3px;height:165px}.bar{font-size:10.5px}.bar span{white-space:normal;text-align:center;line-height:1.15}.camgrid{grid-template-columns:1fr}h2{font-size:23px}.grid2{grid-template-columns:1fr}}
-:root{--larch:#e8a064}
+/* Houghton: light blue-and-white snow report look */
+:root{--spruce:#ffffff;--slate:#eef4fb;--slate2:#d9e7f6;--line:#c8d6e5;--snowfield:#1b2733;--mute:#566779;--ice:#0b4f94;--bad:#b3261e;--larch:#0b4f94}
+.hero{color:#fff;background:#083a6e}
 .photo{background-position:70% 100%;filter:none}
 .herotext h1{font-size:clamp(40px,6.4vw,76px)}
-.scrim{background:linear-gradient(180deg,rgba(13,27,36,.1) 0%,rgba(13,27,36,0) 40%,rgba(13,27,36,.55) 74%,#0d1b24 100%)}
+.scrim{background:linear-gradient(180deg,rgba(8,58,110,.12) 0%,rgba(8,58,110,0) 40%,rgba(8,58,110,.6) 76%,#0b4f94 100%)}
+.motion{color:#fff}
+nav.jump{background:#0b4f94;border-bottom:3px solid #cfe32a}
+nav.jump a{color:#fff}nav.jump a:hover{border-bottom-color:#cfe32a}
+nav.jump button{background:#cfe32a;color:#10243a}
+h2{color:#0b4f94}
+main>section{border-top:2px solid #d9e7f6}
+.panel,.grid2>[id^="fc-"],.grid2>[id^="ob-"]{border:1px solid var(--line)}
+.stake .pole{fill:#ffffff}.stake .fill{fill:#5a97d4}
+.bar i{opacity:.8}
+.entry .edate{color:#566779}
+.cam .cap{border:1px solid var(--line);border-top:0}
+.outlook img,.mapimg{border:1px solid var(--line)}
 @media(max-width:640px){.photo{background-position:50% 40%}}
 .credit a{color:inherit}
 
