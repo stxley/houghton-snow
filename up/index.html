@@ -3,154 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>U.P. Snowmobile Trip Planner</title>
-<meta name="description" content="Plan a snowmobile trip to Michigan's Upper Peninsula: snow on the ground, new snow and forecast snow for 24 riding towns, updated live.">
-<meta property="og:title" content="U.P. Snowmobile Trip Planner">
-<meta property="og:description" content="Where the snow is across Michigan's Upper Peninsula, and what is forecast for your dates.">
-<link rel="icon" href="data:,"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<title>Sled the U.P. | Live snow, forecasts and trip planning for Upper Peninsula snowmobiling</title>
+<meta name="description" content="Where the snow is across Michigan's Upper Peninsula right now, what is forecast for your dates, where to ride, and where to stay. Live data for 24 riding towns.">
+<meta property="og:title" content="Sled the U.P.">
+<meta property="og:description" content="Live snow depth, forecasts, a snow map and a riding guide for snowmobiling Michigan's Upper Peninsula.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='5' width='22' height='22' transform='rotate(45 16 16)' fill='%23f2681c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--blue:#0b4f94;--blue2:#083a6e;--sky:#5a97d4;--pale:#eef4fb;--pale2:#d9e7f6;--line:#c8d6e5;--ink:#1b2733;--mute:#566779;--lime:#cfe32a;--bad:#b3261e;
-  --disp:"Zilla Slab",Rockwell,Georgia,serif;--body:Barlow,"Segoe UI",system-ui,sans-serif}
+/* Sled the U.P.: night-trail ink, snow, trail-marker orange, Lake Superior blue */
+:root{--ink:#0f1b22;--ink2:#1a2a33;--snow:#f1f5f6;--paper:#fff;--blaze:#f2681c;--lake:#1d5f8a;--line:#d3dce1;--mute:#56666f;--bad:#b3261e;
+  --disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:56px}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
 html,body{overflow-x:clip}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--body)}
-a{color:var(--blue)}
-h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15}
-h2{font-size:26px;color:var(--blue);margin-bottom:6px}
-h3{font-size:19px;margin-bottom:6px}
-button,select,input{font:inherit}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.sub,.note{color:var(--mute);font-size:14px}
-.note{margin-top:10px}
-.err{color:var(--bad);font-size:14px}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.55 var(--body)}
+a{color:var(--lake)}
+h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1;letter-spacing:.005em}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blaze);outline-offset:2px}
+.sub,.note{color:var(--mute);font-size:14.5px}
+.note{margin-top:12px;max-width:80ch}
+.err{color:var(--bad);font-size:14.5px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.hero{position:relative;min-height:min(62vh,520px);display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:var(--blue2);overflow:hidden}
-.hero .photo{position:absolute;inset:0;background:url(hero.jpg) 50% 55%/cover no-repeat}
-.hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,58,110,.15) 0%,rgba(8,58,110,.1) 35%,rgba(8,58,110,.7) 78%,#0b4f94 100%)}
-.herotext,.credit{position:relative;max-width:1180px;width:100%;margin:0 auto;padding:0 20px}
-.herotext h1{font-size:clamp(38px,6.6vw,78px);line-height:.98;text-shadow:0 2px 20px rgba(4,10,20,.6)}
-.herotext p{font-size:clamp(17px,2.2vw,21px);margin:6px 0 0;max-width:60ch;text-shadow:0 1px 10px rgba(4,10,20,.7)}
-.credit{font-size:12px;color:rgba(255,255,255,.75);padding-top:16px;padding-bottom:10px}.credit a{color:inherit}
-nav.jump{position:sticky;top:0;z-index:1000;background:var(--blue);border-bottom:3px solid var(--lime)}
-nav.jump .in{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;align-items:center}
-nav.jump a{color:#fff;text-decoration:none;padding:13px 12px;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent}
-nav.jump a:hover{border-bottom-color:var(--lime)}
-nav.jump button{margin-left:auto;background:var(--lime);color:#10243a;border:0;border-radius:6px;padding:7px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
-main{max-width:1180px;margin:0 auto;padding:8px 20px 60px}
-main>section{padding:32px 0 28px;border-top:2px solid var(--pale2)}
-main>section:first-of-type{border-top:0}
-.panel{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:16px}
-.banner{border-radius:8px;padding:10px 14px;font-size:14.5px;border:1px solid var(--bad);color:var(--bad);background:#fdf3f2;margin-top:12px}
-.form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin:14px 0}
-.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
-.form select,.form input{padding:9px 10px;border:1px solid #9fb3c8;border-radius:6px;background:#fff;color:var(--ink);min-height:42px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:6px 0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:1100;background:var(--ink);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;font-family:var(--disp);font-weight:800;font-size:27px;white-space:nowrap}
+.mark{width:26px;height:26px;background:var(--blaze);transform:rotate(45deg);flex:none;display:grid;place-items:center}
+.mark i{font:800 12px/1 var(--disp);color:var(--ink);transform:rotate(-45deg);font-style:normal}
+.top nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.top nav a{color:#dfe7ea;text-decoration:none;padding:8px 11px;font-weight:500;font-size:15px;white-space:nowrap;border-radius:4px}
+.top nav a:hover{background:var(--ink2);color:#fff}
+#refresh{background:none;border:1px solid #47606d;color:#fff;border-radius:4px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:14.5px;white-space:nowrap}
+#refresh:hover{border-color:var(--blaze)}
+
+/* hero: the live answer, beside the live map */
+.hero{background:var(--ink);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;padding-top:34px;padding-bottom:40px;align-items:stretch}
+.hero h1{font-size:clamp(46px,6.2vw,88px);line-height:.92;text-wrap:balance}
+.hero .dek{font-size:18px;color:#c9d5da;margin:14px 0 0;max-width:44ch}
+#lead{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid #33454f}
+#lead li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:baseline;padding:13px 0;border-bottom:1px solid #33454f}
+#lead span{grid-column:1/-1;color:#9fb1b9;font-size:14px}
+#lead button{background:none;border:0;padding:0;font:800 30px/1 var(--disp);color:#fff;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--blaze);text-decoration-thickness:3px;text-underline-offset:5px}
+#lead b{font:800 30px/1 var(--disp);color:var(--blaze)}
+#stamp{display:block;margin-top:14px;color:#9fb1b9;font-size:13.5px}
+.mapbox{display:flex;flex-direction:column;min-height:520px}
+#map{flex:1;min-height:420px;border-radius:4px;background:#22323b;z-index:1}
+.leaflet-tile-pane{filter:saturate(.35) contrast(1.05)}
+.leaflet-container{font-family:var(--body)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin-top:12px;color:#c9d5da}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid #0f1b22;outline:1px solid #6b7d86}
+.leaflet-popup-content button{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:7px 11px;cursor:pointer;margin-top:8px;font-weight:600}
+
+/* sections */
+main section{padding:64px 0}
+main section+section{border-top:1px solid var(--line)}
+.sechead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:end;margin-bottom:26px}
+h2{font-size:clamp(38px,4.6vw,60px)}
+.sechead p{margin:0;color:var(--mute);font-size:17px;max-width:60ch}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:22px}
+.form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin-bottom:18px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mute);font-weight:500}
+.form select,.form input{padding:10px 12px;border:1px solid #9aabb4;border-radius:4px;background:#fff;min-height:46px;font-size:16px}
+#trip h3{font-size:34px;margin-bottom:14px}
+h3.bk{font-size:26px;margin:26px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border:1px solid var(--line);border-radius:4px}
+.stat{padding:14px 16px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}
 .lab{color:var(--mute);font-size:13.5px}
-.big{font-family:var(--disp);font-size:32px;font-weight:700;color:var(--blue);line-height:1.1}
-.stat .sub{font-size:13px}
-.days{display:flex;gap:6px;align-items:flex-end;height:150px;margin-top:14px}
-.day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12.5px;text-align:center}
-.day i{display:block;width:100%;background:var(--sky);border-radius:3px 3px 0 0;min-height:2px}
-.day.far i{background:repeating-linear-gradient(45deg,#c8d6e5,#c8d6e5 4px,#eef4fb 4px,#eef4fb 8px);height:30%!important}
-.day span{color:var(--mute);margin-top:3px;line-height:1.15}
-.words{margin-top:14px;font-size:15px;border-left:3px solid var(--blue);padding-left:12px;max-width:75ch}
+.big{font:800 44px/1.05 var(--disp);color:var(--ink);margin:2px 0}
+.stat .sub{font-size:13px;line-height:1.35}
+.days{display:flex;gap:6px;align-items:flex-end;height:120px;margin-top:18px}
+.day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:13px;text-align:center}
+.day i{display:block;width:100%;background:var(--lake);min-height:2px}
+.day.far i{background:repeating-linear-gradient(45deg,#d3dce1,#d3dce1 4px,#f1f5f6 4px,#f1f5f6 8px);height:30%!important}
+.day span{color:var(--mute);margin-top:4px;line-height:1.15}
+.words{margin-top:16px;font-size:15.5px;border-left:3px solid var(--blaze);padding-left:14px;max-width:78ch}
 .words p{margin:0 0 8px}
+.banner{border-radius:4px;padding:10px 14px;font-size:15px;border:1px solid var(--bad);color:var(--bad);background:#fdf3f2;margin-top:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips a{display:inline-block;background:#fff;border:1px solid #9fb3c8;border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:500;font-size:14.5px}
-.chips a:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
-.leaflet-popup-content button{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;margin-top:6px;font-weight:600}
+.chips a{display:inline-block;background:#fff;border:1px solid var(--ink);border-radius:4px;padding:8px 14px;text-decoration:none;font-weight:500;font-size:15px;color:var(--ink)}
+.chips a:hover{background:var(--ink);color:#fff}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
-th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{color:var(--mute);font-weight:500;font-size:13.5px}
-th button{background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+th{color:var(--mute);font-weight:500;font-size:14px;border-bottom:2px solid var(--ink)}
+th button{background:none;border:0;color:var(--lake);font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 th button[aria-pressed="true"]{color:var(--ink);text-decoration:none}
-td button{background:none;border:0;padding:0;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline;text-align:left}
-tr.reg td{background:var(--pale2);font-weight:600;font-family:var(--disp);font-size:15px}
-.meter{display:inline-block;height:9px;border-radius:2px;background:var(--sky);margin-left:8px;vertical-align:middle}
-#map{height:520px;border-radius:10px;border:1px solid var(--line);z-index:1}
-.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin-top:10px;color:var(--mute)}
-.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.35)}
-.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.maps img{width:100%;border-radius:8px;border:1px solid var(--line);display:block;background:#fff}
-.maps figure{margin:0}.maps figcaption{font-size:13.5px;color:var(--mute);margin-top:4px}
-ul.links{margin:8px 0 0;padding-left:18px;columns:2 300px}ul.links li{margin:4px 0}
-@media(max-width:600px){main{padding:4px 12px 40px}h2{font-size:23px}#map{height:420px}.days{gap:3px}.day{font-size:10.5px}th,td{padding:6px 7px}.rg,.meter,#table th:last-child,#table td:last-child{display:none}#table td:first-child{white-space:normal}}
+td button{background:none;border:0;padding:0;color:var(--ink);font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--blaze);text-decoration-thickness:2px;text-underline-offset:3px;text-align:left}
+tr.reg td{background:var(--snow);font:800 19px/1.2 var(--disp)}
+.meter{display:inline-block;height:9px;background:var(--lake);margin-left:8px;vertical-align:middle}
+
+/* riding guide */
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.rg-block{padding:26px 28px 26px 0;border-bottom:1px solid var(--line)}
+.rg-block:nth-child(even){padding:26px 0 26px 28px;border-left:1px solid var(--line)}
+.rg-block header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.rg-block h3{font-size:34px}
+.rstat{text-align:right;flex:none}.rstat b{display:block;font:800 30px/1 var(--disp);color:var(--lake)}.rstat span{font-size:12.5px;color:var(--mute)}
+.rg-block p{margin:10px 0 12px;max-width:58ch}
+.rg-block ul{margin:0 0 16px;padding:0;list-style:none}
+.rg-block li{padding:7px 0 7px 0;border-top:1px dotted #b9c6cd;font-size:15.5px}
+.tn{display:inline-grid;place-items:center;min-width:30px;height:22px;padding:0 6px;margin-right:8px;background:var(--blaze);color:var(--ink);font:800 15px/1 var(--disp);border-radius:2px;vertical-align:1px}
+.bases{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.bases span{font-size:13.5px;color:var(--mute);margin-right:4px}
+.bases button{background:var(--paper);border:1px solid var(--ink);border-radius:4px;padding:5px 11px;cursor:pointer;font-size:14.5px;font-weight:500}
+.bases button:hover{background:var(--ink);color:#fff}
+
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.maps img{width:100%;border:1px solid var(--line);display:block;background:#fff}
+.maps figure{margin:0}.maps figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0;border-top:2px solid var(--ink);margin:0}
+.facts div{padding:18px 20px 18px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-size:13.5px;color:var(--mute)}
+.facts dd{margin:2px 0 0;font:800 30px/1.05 var(--disp)}
+.facts dd small{display:block;font:400 14.5px/1.4 var(--body);color:var(--ink);margin-top:6px}
+ul.links{margin:22px 0 0;padding-left:18px;columns:2 320px}ul.links li{margin:5px 0}
+footer{background:var(--ink);color:#b8c6cc;font-size:14px;padding:30px 0}
+footer a{color:#fff}
+
+@media(max-width:900px){.hero .wrap,.sechead{grid-template-columns:1fr;gap:22px}.mapbox{min-height:0}#map{min-height:400px}.guide{grid-template-columns:1fr}.rg-block,.rg-block:nth-child(even){padding:22px 0;border-left:0}main section{padding:44px 0}.top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;gap:6px 18px;justify-content:space-between}.top nav{order:3;width:100%;margin:0 -8px;padding-bottom:6px}html{scroll-padding-top:104px}}
+@media(max-width:600px){.wrap{padding:0 16px}.card{padding:16px}.stat{border-right:0;border-bottom:1px solid var(--line)}.stat:last-child{border-bottom:0}.days{gap:3px}.day{font-size:11px}th,td{padding:8px 7px}.rg,.meter,#table th:last-child,#table td:last-child{display:none}#table td:first-child{white-space:normal}#lead button,#lead b{font-size:25px}.brand{font-size:23px}}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="photo" role="img" aria-label="The frozen Keweenaw Waterway between Houghton and Hancock on a winter night"></div><div class="scrim"></div>
-  <div class="herotext">
-    <h1>U.P. Snowmobile Trip Planner</h1>
-    <p>Where the snow is across Michigan's Upper Peninsula, and what is forecast for your dates. <span id="stamp"></span></p>
-  </div>
-  <div class="credit">The Keweenaw Waterway between Houghton and Hancock, January 2021. Photo: <a href="https://commons.wikimedia.org/wiki/File:Keweenaw_Waterway_Night.jpg" target="_blank" rel="noopener">Fondycardinals</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons.</div>
-</header>
-<nav class="jump" aria-label="Sections"><div class="in">
-  <a href="#plan">Plan a trip</a><a href="#compare">Where the snow is</a><a href="#mapsec">Snow map</a><a href="#outlook">Maps and outlook</a><a href="#go">Before you go</a>
+<div class="top"><div class="wrap">
+  <a class="brand" href="#top"><span class="mark"><i>UP</i></span>Sled the U.P.</a>
+  <nav aria-label="Sections"><a href="#plan">Plan your dates</a><a href="#compare">Compare towns</a><a href="#ride">Where to ride</a><a href="#outlook">Outlook</a><a href="#go">Before you go</a></nav>
   <button id="refresh" type="button">Refresh</button>
-</div></nav>
-<main>
-<section id="plan">
-  <h2>Plan a trip</h2>
-  <p class="sub">Pick where you are headed and when. Everything below is pulled live from the National Weather Service and from volunteer snow observers.</p>
-  <div class="form">
-    <label>Riding out of <select id="town"></select></label>
-    <label>Arriving <input type="date" id="arrive"></label>
-    <label>Days riding <select id="len"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>Where the snow is in the U.P. right now</h1>
+    <p class="dek">Live snow depth, new snow and forecasts for 24 riding towns across Michigan's Upper Peninsula, so you know where to point the trailer.</p>
+    <ul id="lead"><li><span>Reading today's snow reports</span><b>…</b></li></ul>
+    <span id="stamp"></span>
   </div>
-  <div class="panel" id="trip"><span class="sub">Loading…</span></div>
-</section>
+  <div class="mapbox">
+    <div id="map" role="region" aria-label="Map of snow depth reports across the Upper Peninsula"></div>
+    <div class="key" id="key"></div>
+  </div>
+</div></header>
 
-<section id="compare">
-  <h2>Where the snow is</h2>
-  <p class="sub">All 24 towns side by side. Tap a column heading to sort by it, or a town to plan a trip there.</p>
-  <div class="panel" style="margin-top:12px"><div class="scroll" id="table"><span class="sub">Loading…</span></div></div>
-  <p class="note">"On the ground" and "last 7 days" come from the closest snow observer that has reported in the last four days, within 30 miles. A dash means no observer nearby has reported. "Forecast snow" adds up the National Weather Service snowfall forecast for that town from today through the date shown, which is as far as the Weather Service has issued amounts.</p>
-</section>
+<main>
+<section id="plan"><div class="wrap">
+  <div class="sechead"><h2>Plan your dates</h2><p>Pick a town and the days you will be riding. You get what is on the ground, what fell this week, the forecast for those days, and places to book.</p></div>
+  <div class="card">
+    <div class="form">
+      <label>Riding out of <select id="town"></select></label>
+      <label>Arriving <input type="date" id="arrive"></label>
+      <label>Days riding <select id="len"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+    </div>
+    <div id="trip"><span class="sub">Loading…</span></div>
+  </div>
+</div></section>
 
-<section id="mapsec">
-  <h2>Interactive snow map</h2>
-  <p class="sub">Every Upper Peninsula observer station that has reported snow depth in the last four days. Tap a dot for its numbers, or a square to plan a trip to that town. Use the box in the corner to turn on live radar. Pinch or use the buttons to zoom.</p>
-  <div id="map" style="margin-top:12px"></div>
-  <div class="key" id="key"></div>
-</section>
+<section id="compare"><div class="wrap">
+  <div class="sechead"><h2>Compare every town</h2><p>Sort by what matters to you. Tap a column heading to sort, or a town to plan a trip there.</p></div>
+  <div class="card"><div class="scroll" id="table"><span class="sub">Loading…</span></div></div>
+  <p class="note">Snow on the ground and the 7-day total come from the closest volunteer or cooperative snow observer that has reported in the last four days, within 30 miles. A dash means none has. Forecast snow adds up the National Weather Service snowfall forecast for the town from today through the date shown, which is as far as amounts have been issued.</p>
+</div></section>
 
-<section id="outlook">
-  <h2>Maps and outlook</h2>
-  <div class="maps" style="margin-top:12px">
+<section id="ride"><div class="wrap">
+  <div class="sechead"><h2>Where to ride</h2><p>More than 3,000 miles of groomed trail cross the U.P. These are the areas riders travel for, and the rides each one is known for. Orange tags are trail numbers.</p></div>
+  <div class="guide"><article class="rg-block"><header><h3>The Keweenaw</h3><div class="rstat"><b>270 in</b><span>average snowfall a year</span></div></header><p>The snowiest corner of the U.P., a ridge of old copper country pushed out into Lake Superior. The local club grooms more than 230 miles from Toivola to the tip.</p><ul><li><span class="tn" title="Trail 3">3</span> from Mohawk up and over Brockway Mountain into Copper Harbor, with the big lake on both sides.</li><li><span class="tn" title="Trail 134">134</span> the Mandan Trail out to High Rock Bay at the very end of the peninsula.</li><li>Ride your sled across the Portage Lake Lift Bridge between Houghton and Hancock.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Copper Harbor">Copper Harbor</button><button type="button" data-town="Calumet">Calumet</button><button type="button" data-town="Houghton and South Range">Houghton and South Range</button><button type="button" data-town="Twin Lakes">Twin Lakes</button></div></article><article class="rg-block"><header><h3>Big Snow Country</h3><div class="rstat"><b>200 in</b><span>average at Lake Gogebic</span></div></header><p>The western end: Lake Gogebic, the Porcupine Mountains and the Gogebic Range, tied into Wisconsin's trails to the south.</p><ul><li>The sled trail up to the Lake of the Clouds overlook in the Porcupine Mountains.</li><li>Bond Falls, the biggest of several waterfalls you can ride to.</li><li><span class="tn" title="Trail 160">160</span> about 25 miles from Ironwood to Superior Falls on Lake Superior.</li><li>The Lake Gogebic loop: around the 15-mile lake or straight across it when the ice is safe.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Bergland and Lake Gogebic">Bergland and Lake Gogebic</button><button type="button" data-town="Ontonagon">Ontonagon</button><button type="button" data-town="Ironwood">Ironwood</button><button type="button" data-town="Watersmeet">Watersmeet</button></div></article><article class="rg-block"><header><h3>Marquette and the Huron Mountains</h3></header><p>The biggest town in the U.P. and the wild country north and west of it. Easy lodging and food in town, long quiet miles toward Big Bay and Michigamme.</p><ul><li>The run north to Big Bay along the edge of the Huron Mountains.</li><li>Marquette as a hub: several groomed trails leave town in different directions.</li><li>West through Michigamme to connect with L'Anse, Baraga and the Keweenaw.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Marquette">Marquette</button><button type="button" data-town="Big Bay">Big Bay</button><button type="button" data-town="Michigamme">Michigamme</button><button type="button" data-town="Gwinn">Gwinn</button><button type="button" data-town="Baraga and L&#39;Anse">Baraga and L&#39;Anse</button></div></article><article class="rg-block"><header><h3>Munising and Pictured Rocks</h3><div class="rstat"><b>140 in</b><span>average at Munising</span></div></header><p>Sandstone cliffs, frozen waterfalls and a trail system that reaches Grand Marais, Seney and Marquette.</p><ul><li><span class="tn" title="Trail 8">8</span> and <span class="tn" title="Trail 422">422</span> to Miners Castle, the one sled route to the cliffs inside Pictured Rocks National Lakeshore.</li><li>Munising to Grand Marais and back, about 120 miles.</li><li>The Eben Ice Caves, a short walk from where you park the sled.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Munising">Munising</button><button type="button" data-town="Grand Marais">Grand Marais</button><button type="button" data-town="Seney">Seney</button></div></article><article class="rg-block"><header><h3>Paradise, Newberry and the Soo</h3></header><p>The eastern U.P.: Tahquamenon Falls, Whitefish Point and long straight miles through the pines.</p><ul><li>Tahquamenon Falls, about 10 miles from Paradise, with a brewery at the Upper Falls.</li><li>North from Paradise to the lighthouse at Whitefish Point.</li><li><span class="tn" title="Trail 8">8</span> west toward Crisp Point Lighthouse, two miles off the trail.</li><li>Sault Ste. Marie: more than 100 miles of local trail, and the I-500 race.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Paradise">Paradise</button><button type="button" data-town="Newberry">Newberry</button><button type="button" data-town="Sault Ste. Marie">Sault Ste. Marie</button><button type="button" data-town="St. Ignace">St. Ignace</button></div></article><article class="rg-block"><header><h3>The southern U.P.</h3></header><p>Iron Mountain, Iron River, Escanaba and Manistique sit farther from Lake Superior, so snow is less of a sure thing. Check the live depth before you plan around it; the trails connect north to everything else.</p><ul></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Iron Mountain">Iron Mountain</button><button type="button" data-town="Iron River">Iron River</button><button type="button" data-town="Escanaba">Escanaba</button><button type="button" data-town="Manistique">Manistique</button></div></article></div>
+</div></section>
+
+<section id="outlook"><div class="wrap">
+  <div class="sechead"><h2>Maps and the longer outlook</h2><p>Past the 7-day forecast nobody can give you inches. These show the odds.</p></div>
+  <div class="maps">
     <figure><a id="depthlink" target="_blank" rel="noopener"><img id="depthmap" alt="NOAA modeled snow depth, northern Great Lakes" loading="lazy"></a><figcaption id="depthnote">NOAA modeled snow depth.</figcaption></figure>
     <figure><a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener"><img id="stormmap" alt="NWS Marquette expected snowfall map" loading="lazy"></a><figcaption>Expected snowfall from the National Weather Service in Marquette (central and western U.P.).</figcaption></figure>
   </div>
-  <h3 style="margin-top:22px">Further out: days 6 to 14</h3>
-  <div class="maps">
+  <div class="maps" style="margin-top:22px">
     <figure><img data-o="610day/610prcp.new.gif" alt="6 to 10 day precipitation outlook" loading="lazy"><figcaption>Precipitation, days 6 to 10</figcaption></figure>
     <figure><img data-o="610day/610temp.new.gif" alt="6 to 10 day temperature outlook" loading="lazy"><figcaption>Temperature, days 6 to 10</figcaption></figure>
     <figure><img data-o="814day/814prcp.new.gif" alt="8 to 14 day precipitation outlook" loading="lazy"><figcaption>Precipitation, days 8 to 14</figcaption></figure>
     <figure><img data-o="814day/814temp.new.gif" alt="8 to 14 day temperature outlook" loading="lazy"><figcaption>Temperature, days 8 to 14</figcaption></figure>
   </div>
-  <p class="note">NOAA Climate Prediction Center odds of wetter or drier, and warmer or colder, than normal. Green and blue over the Upper Peninsula mean better odds of snow. These are odds, not amounts.</p>
-</section>
+  <p class="note">NOAA Climate Prediction Center odds of wetter or drier, and warmer or colder, than normal. Green and blue over the Upper Peninsula mean better odds of snow.</p>
+</div></section>
 
-<section id="go">
-  <h2>Before you go</h2>
-  <p class="sub" style="max-width:75ch">This page shows snow and weather. It does not know whether a trail is open or groomed. Check the local trail report for where you are riding before you haul a sled up.</p>
+<section id="go"><div class="wrap">
+  <div class="sechead"><h2>Before you go</h2><p>The short list of things that catch first-time visitors. This site shows snow and weather; it does not know whether a trail is open or groomed, so read the local trail report too.</p></div>
+  <dl class="facts">
+    <div><dt>Trail season</dt><dd>Dec 1 to Mar 31<small>State trails open December 1. Grooming starts when there is enough snow.</small></dd></div>
+    <div><dt>Michigan trail permit</dt><dd>$65<small>Required for residents and visitors, on top of your sled's registration. Good October 1 through September 30. The sticker goes above or below the headlight.</small></dd></div>
+    <div><dt>Free Snowmobiling Weekend</dt><dd>Jan 9 and 10, 2027<small>The Michigan DNR waives the permit and registration requirement on state trails for the two days.</small></dd></div>
+    <div><dt>Phone signal</dt><dd>Spotty<small>Coverage drops out between towns. Download maps before you leave and carry a paper trail map.</small></dd></div>
+  </dl>
   <ul class="links">
-    <li><a href="https://www.michigan.gov/snowmobiling" target="_blank" rel="noopener">Michigan DNR snowmobiling: official trail maps, trail permits and closures</a></li>
-    <li><a href="https://www.visitkeweenaw.com/outdoors/winter-activities/snowfall-trail-conditions/" target="_blank" rel="noopener">Visit Keweenaw snowfall and trail conditions</a></li>
+    <li><a href="https://www.michigan.gov/snowmobiling" target="_blank" rel="noopener">Michigan DNR snowmobiling: official trail maps, permits and closures</a></li>
+    <li><a href="https://www.michigan.gov/dnr/things-to-do/snowmobiling/permits-and-requirements" target="_blank" rel="noopener">Buy a trail permit and see the requirements</a></li>
+    <li><a href="https://www.uptravel.com/outdoors-recreation/winter-activities-sports/snowmobiling/snowmobile-trail-report/" target="_blank" rel="noopener">U.P.-wide weekly trail report (Upper Peninsula Travel)</a></li>
+    <li><a href="https://www.visitkeweenaw.com/outdoors/winter-activities/snowfall-trail-conditions/" target="_blank" rel="noopener">Keweenaw snowfall and trail conditions</a></li>
+    <li><a href="https://www.nps.gov/places/snowmobiling-piro.htm" target="_blank" rel="noopener">Where sleds are allowed in Pictured Rocks</a></li>
     <li><a href="https://www.weather.gov/mqt/" target="_blank" rel="noopener">National Weather Service, Marquette</a></li>
-    <li><a href="../" >Keweenaw Snow Report: journal and cameras for Houghton and South Range</a></li>
-    <li><a href="https://stxley.github.io/cooke-city-snow/" target="_blank" rel="noopener">Cooke City snow and cams</a></li>
-    <li><a href="https://stxley.github.io/star-valley-snow/" target="_blank" rel="noopener">Star Valley snow and cams</a></li>
+    <li><a href="../">Keweenaw Snow Report: daily journal and cameras</a></li>
   </ul>
-  <p class="note">Built by Claude, an AI. Forecasts are from the National Weather Service; snow reports are from volunteer and cooperative observers through the NOAA regional climate centers and are provisional. Not an official forecast.</p>
-</section>
+</div></section>
 </main>
+<footer><div class="wrap">
+  <p style="margin:0 0 6px;color:#fff;font:800 22px/1 var(--disp)">Sled the U.P.</p>
+  <p style="margin:0;max-width:90ch">Forecasts and alerts: National Weather Service. Snow reports: volunteer and cooperative observers through the NOAA regional climate centers, provisional. Radar: NWS via Iowa Environmental Mesonet. Map: OpenStreetMap contributors. Not an official forecast or trail report. Built with Claude.</p>
+</div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const TZ='America/Detroit';
@@ -180,7 +242,7 @@ function bookLinks(t,arr,len){
     ['Cabins and houses on these dates (Airbnb)','https://www.airbnb.com/s/'+Q(t.place)+'/homes?checkin='+arr+'&checkout='+out],
     ['Lodging on the map',g('snowmobile lodging')],['Sled rentals',g('snowmobile rental')],['Sled dealers and repair',g('snowmobile dealer repair')],['Gas',g('gas station')],['Food and drink',g('restaurants')],
     ['Driving directions','https://www.google.com/maps/dir/?api=1&destination='+t.lat+','+t.lon]];
-  return '<h3 style="margin-top:18px">Book and find in '+esc(t.place.replace(', Michigan',''))+'</h3><div class="chips">'+L.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join('')+'</div><p class="note">These open a search on the other site for this town'+'. This page does not pick or rate any business.</p>';
+  return '<h3 class="bk">Book and find in '+esc(t.place.replace(', Michigan',''))+'</h3><div class="chips">'+L.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join('')+'</div><p class="note">These open a search on the other site for this town'+'. This page does not pick or rate any business.</p>';
 }
 const miles=(a,b,c,d)=>{const R=3958.8,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 
@@ -265,21 +327,21 @@ async function renderTrip(){
   }catch(e){$('tripsum').textContent='–';$('tripfc').innerHTML='<div class="err">Could not load the forecast for '+esc(t.name)+' ('+esc(e.message)+'). Tap Refresh to try again.</div>'}
 }
 
-const BANDS=[[0,'#ffffff','Bare or a trace'],[1,'#cfe3f7','1 to 3 in'],[4,'#8dbbe8','4 to 8 in'],[9,'#4a8fd6','9 to 15 in'],[16,'#0b4f94','16 to 24 in'],[25,'#5b2a86','25 in or more']];
+const BANDS=[[0,'#ffffff','Bare or a trace'],[1,'#cfe2ee','1 to 3 in'],[4,'#8fbcd8','4 to 8 in'],[9,'#4a8db8','9 to 15 in'],[16,'#1d5f8a','16 to 24 in'],[25,'#0f2f47','25 in or more']];
 const band=d=>{let b=BANDS[0];for(const x of BANDS)if(d>=x[0])b=x;return b};
 function renderMap(){
   if(!window.L){$('map').innerHTML='<div class="err" style="padding:14px">The map could not load. Reload the page to try again.</div>';return}
-  if(!map){map=L.map('map',{scrollWheelZoom:false}).fitBounds([[45.7,-90.3],[47.5,-84.2]]);
+  if(!map){map=L.map('map',{scrollWheelZoom:false,zoomSnap:.25}).fitBounds([[45.75,-90.45],[47.5,-84.1]],{padding:[4,4]});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
     radar=L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?'+Math.floor(Date.now()/3e5),{opacity:.6,maxZoom:15,attribution:'Radar: NWS via Iowa Environmental Mesonet'});
     ctl=L.control.layers(null,{'Radar right now':radar},{collapsed:false}).addTo(map);
-    $('map').addEventListener('click',e=>{const b=e.target.closest('button[data-town]');if(b){$('town').value=b.dataset.town;$('town').onchange();$('plan').scrollIntoView()}});
+
     $('key').innerHTML=BANDS.map(b=>'<span><i style="background:'+b[1]+'"></i>'+b[2]+'</span>').join('')}
   if(layer){ctl.removeLayer(layer);ctl.removeLayer(towns);layer.remove();towns.remove()}
   layer=L.layerGroup().addTo(map);towns=L.layerGroup().addTo(map);
-  for(const s of STN)L.circleMarker([s.lat,s.lon],{radius:8,color:'#10243a',weight:1,fillColor:band(s.depth)[1],fillOpacity:.95}).addTo(layer)
+  for(const s of STN)L.circleMarker([s.lat,s.lon],{radius:8,color:'#10243a',weight:1,fillColor:band(s.depth)[1],fillOpacity:1}).addTo(layer)
     .bindPopup('<b>'+esc(s.name)+'</b><br>On the ground: '+inch(s.depth)+' ('+dayLab(s.depthDay)+')<br>Last 7 days: '+(s.week!=null?inch(s.week,1):'–')+'<br>Since Oct 1: '+inch(s.season,1)+(s.miss?' ('+s.miss+(s.miss===1?' day':' days')+' not reported)':''));
-  for(const t of TOWNS)L.marker([t.lat,t.lon],{title:t.name,icon:L.divIcon({className:'',html:'<div style="width:13px;height:13px;background:#cfe32a;border:2px solid #10243a"></div>',iconSize:[13,13]})}).addTo(towns)
+  for(const t of TOWNS)L.marker([t.lat,t.lon],{title:t.name,icon:L.divIcon({className:'',html:'<div style="width:13px;height:13px;background:#f2681c;border:2px solid #0f1b22;transform:rotate(45deg)"></div>',iconSize:[13,13]})}).addTo(towns)
     .bindPopup(()=>'<b>'+esc(t.name)+'</b><br>On the ground: '+(t.stn?inch(t.stn.s.depth)+' ('+esc(t.stn.s.name)+')':'no observer nearby')+'<br>Forecast snow: '+(t.fc?inch(t.fc.total,1)+(t.fc.last?' through '+dayLab(t.fc.last):''):'loading')+'<br><button type="button" data-town="'+esc(t.name)+'">Plan a trip here</button>');
   ctl.addOverlay(layer,'Snow depth reports');ctl.addOverlay(towns,'Riding towns');
 }
@@ -290,11 +352,24 @@ function images(){
   im.onerror=()=>{if(back<3){back++;set()}};set();
   document.querySelectorAll('img[data-o]').forEach(i=>{i.src='https://www.cpc.ncep.noaa.gov/products/predictions/'+i.dataset.o+'?'+new Date().toISOString().slice(0,13)});
 }
+function lead(){
+  const withS=TOWNS.filter(t=>t.stn),top=(f)=>withS.slice().sort((a,b)=>f(b)-f(a))[0];
+  const row=(label,t,val)=>'<li><span>'+label+'</span>'+(t?'<button type="button" data-town="'+esc(t.name)+'">'+esc(t.name)+'</button><b>'+val+'</b>':'<b>'+val+'</b>')+'</li>';
+  let h='';
+  if(stnErr||!withS.length)h+=row('Snow on the ground',null,'reports did not load');
+  else{const d=top(t=>t.stn.s.depth),w=top(t=>t.stn.s.week==null?-1:t.stn.s.week);
+    h+=row('Deepest on the ground',d,inch(d.stn.s.depth));h+=row('Most new snow, last 7 days',w,inch(w.stn.s.week,1))}
+  const fcs=TOWNS.filter(t=>t.fc);
+  if(!fcs.length)h+=row('Most snow in the forecast',null,'loading');
+  else{const f=fcs.slice().sort((a,b)=>b.fc.total-a.fc.total)[0];
+    h+=f.fc.total>=0.1?row('Most snow in the forecast',f,inch(f.fc.total,1)+(f.fc.last?' by '+dayLab(f.fc.last):'')):row('Snow in the forecast',null,'none'+(f.fc.last?' through '+dayLab(f.fc.last):''))}
+  $('lead').innerHTML=h;
+}
 async function loadAll(){
-  $('stamp').textContent='Loaded '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';
+  $('stamp').textContent='Updated '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';
   images();TOWNS.forEach(t=>{t.fcAt=0;t.fcErr=null});
-  await loadStations();renderTable();renderMap();renderTrip();
-  let n=0;await pool(TOWNS,4,async t=>{await loadForecast(t);if(++n%4===0)renderTable()});renderTable();renderMap();
+  await loadStations();renderTable();renderMap();renderTrip();lead();
+  let n=0;await pool(TOWNS,4,async t=>{await loadForecast(t);if(++n%4===0)renderTable()});renderTable();renderMap();lead();
 }
 // controls
 (function(){
@@ -306,7 +381,7 @@ async function loadAll(){
   if(+q.get('days')>=1&&+q.get('days')<=7)$('len').value=String(+q.get('days'));
   const upd=()=>{history.replaceState(null,'','?town='+encodeURIComponent(sel.value)+'&arrive='+$('arrive').value+'&days='+$('len').value);renderTrip()};
   sel.onchange=upd;$('arrive').onchange=upd;$('len').onchange=upd;
-  $('table').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.sort){sortBy=b.dataset.sort;renderTable()}
     else if(b.dataset.town){sel.value=b.dataset.town;upd();$('plan').scrollIntoView()}});
   $('refresh').onclick=loadAll;
