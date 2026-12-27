@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U.P. Snowmobile Trip Planner</title>
+<meta name="description" content="Plan a snowmobile trip to Michigan's Upper Peninsula: snow on the ground, new snow and forecast snow for 24 riding towns, updated live.">
+<meta property="og:title" content="U.P. Snowmobile Trip Planner">
+<meta property="og:description" content="Where the snow is across Michigan's Upper Peninsula, and what is forecast for your dates.">
+<link rel="icon" href="data:,"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--blue:#0b4f94;--blue2:#083a6e;--sky:#5a97d4;--pale:#eef4fb;--pale2:#d9e7f6;--line:#c8d6e5;--ink:#1b2733;--mute:#566779;--lime:#cfe32a;--bad:#b3261e;
+  --disp:"Zilla Slab",Rockwell,Georgia,serif;--body:Barlow,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+html,body{overflow-x:clip}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--body)}
+a{color:var(--blue)}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15}
+h2{font-size:26px;color:var(--blue);margin-bottom:6px}
+h3{font-size:19px;margin-bottom:6px}
+button,select,input{font:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sub,.note{color:var(--mute);font-size:14px}
+.note{margin-top:10px}
+.err{color:var(--bad);font-size:14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hero{position:relative;min-height:min(62vh,520px);display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:var(--blue2);overflow:hidden}
+.hero .photo{position:absolute;inset:0;background:url(hero.jpg) 50% 55%/cover no-repeat}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,58,110,.15) 0%,rgba(8,58,110,.1) 35%,rgba(8,58,110,.7) 78%,#0b4f94 100%)}
+.herotext,.credit{position:relative;max-width:1180px;width:100%;margin:0 auto;padding:0 20px}
+.herotext h1{font-size:clamp(38px,6.6vw,78px);line-height:.98;text-shadow:0 2px 20px rgba(4,10,20,.6)}
+.herotext p{font-size:clamp(17px,2.2vw,21px);margin:6px 0 0;max-width:60ch;text-shadow:0 1px 10px rgba(4,10,20,.7)}
+.credit{font-size:12px;color:rgba(255,255,255,.75);padding-top:16px;padding-bottom:10px}.credit a{color:inherit}
+nav.jump{position:sticky;top:0;z-index:1000;background:var(--blue);border-bottom:3px solid var(--lime)}
+nav.jump .in{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;align-items:center}
+nav.jump a{color:#fff;text-decoration:none;padding:13px 12px;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent}
+nav.jump a:hover{border-bottom-color:var(--lime)}
+nav.jump button{margin-left:auto;background:var(--lime);color:#10243a;border:0;border-radius:6px;padding:7px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+main{max-width:1180px;margin:0 auto;padding:8px 20px 60px}
+main>section{padding:32px 0 28px;border-top:2px solid var(--pale2)}
+main>section:first-of-type{border-top:0}
+.panel{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:16px}
+.banner{border-radius:8px;padding:10px 14px;font-size:14.5px;border:1px solid var(--bad);color:var(--bad);background:#fdf3f2;margin-top:12px}
+.form{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin:14px 0}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.form select,.form input{padding:9px 10px;border:1px solid #9fb3c8;border-radius:6px;background:#fff;color:var(--ink);min-height:42px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:6px 0 4px}
+.lab{color:var(--mute);font-size:13.5px}
+.big{font-family:var(--disp);font-size:32px;font-weight:700;color:var(--blue);line-height:1.1}
+.stat .sub{font-size:13px}
+.days{display:flex;gap:6px;align-items:flex-end;height:150px;margin-top:14px}
+.day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12.5px;text-align:center}
+.day i{display:block;width:100%;background:var(--sky);border-radius:3px 3px 0 0;min-height:2px}
+.day.far i{background:repeating-linear-gradient(45deg,#c8d6e5,#c8d6e5 4px,#eef4fb 4px,#eef4fb 8px);height:30%!important}
+.day span{color:var(--mute);margin-top:3px;line-height:1.15}
+.words{margin-top:14px;font-size:15px;border-left:3px solid var(--blue);padding-left:12px;max-width:75ch}
+.words p{margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:13.5px}
+th button{background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
+th button[aria-pressed="true"]{color:var(--ink);text-decoration:none}
+td button{background:none;border:0;padding:0;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline;text-align:left}
+tr.reg td{background:var(--pale2);font-weight:600;font-family:var(--disp);font-size:15px}
+.meter{display:inline-block;height:9px;border-radius:2px;background:var(--sky);margin-left:8px;vertical-align:middle}
+#map{height:520px;border-radius:10px;border:1px solid var(--line);z-index:1}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin-top:10px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.35)}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.maps img{width:100%;border-radius:8px;border:1px solid var(--line);display:block;background:#fff}
+.maps figure{margin:0}.maps figcaption{font-size:13.5px;color:var(--mute);margin-top:4px}
+ul.links{margin:8px 0 0;padding-left:18px;columns:2 300px}ul.links li{margin:4px 0}
+@media(max-width:600px){main{padding:4px 12px 40px}h2{font-size:23px}#map{height:420px}.days{gap:3px}.day{font-size:10.5px}th,td{padding:6px 7px}.rg,.meter,#table th:last-child,#table td:last-child{display:none}#table td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="photo" role="img" aria-label="The frozen Keweenaw Waterway between Houghton and Hancock on a winter night"></div><div class="scrim"></div>
+  <div class="herotext">
+    <h1>U.P. Snowmobile Trip Planner</h1>
+    <p>Where the snow is across Michigan's Upper Peninsula, and what is forecast for your dates. <span id="stamp"></span></p>
+  </div>
+  <div class="credit">The Keweenaw Waterway between Houghton and Hancock, January 2021. Photo: <a href="https://commons.wikimedia.org/wiki/File:Keweenaw_Waterway_Night.jpg" target="_blank" rel="noopener">Fondycardinals</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons.</div>
+</header>
+<nav class="jump" aria-label="Sections"><div class="in">
+  <a href="#plan">Plan a trip</a><a href="#compare">Where the snow is</a><a href="#mapsec">Snow map</a><a href="#outlook">Maps and outlook</a><a href="#go">Before you go</a>
+  <button id="refresh" type="button">Refresh</button>
+</div></nav>
+<main>
+<section id="plan">
+  <h2>Plan a trip</h2>
+  <p class="sub">Pick where you are headed and when. Everything below is pulled live from the National Weather Service and from volunteer snow observers.</p>
+  <div class="form">
+    <label>Riding out of <select id="town"></select></label>
+    <label>Arriving <input type="date" id="arrive"></label>
+    <label>Days riding <select id="len"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+  </div>
+  <div class="panel" id="trip"><span class="sub">Loading…</span></div>
+</section>
+
+<section id="compare">
+  <h2>Where the snow is</h2>
+  <p class="sub">All 24 towns side by side. Tap a column heading to sort by it, or a town to plan a trip there.</p>
+  <div class="panel" style="margin-top:12px"><div class="scroll" id="table"><span class="sub">Loading…</span></div></div>
+  <p class="note">"On the ground" and "last 7 days" come from the closest snow observer that has reported in the last four days, within 30 miles. A dash means no observer nearby has reported. "Forecast snow" adds up the National Weather Service snowfall forecast for that town from today through the date shown, which is as far as the Weather Service has issued amounts.</p>
+</section>
+
+<section id="mapsec">
+  <h2>Snow on the ground, by observer</h2>
+  <p class="sub">Every Upper Peninsula observer station that has reported snow depth in the last four days. Tap a dot for its numbers. Squares are the 24 towns.</p>
+  <div id="map" style="margin-top:12px"></div>
+  <div class="key" id="key"></div>
+</section>
+
+<section id="outlook">
+  <h2>Maps and outlook</h2>
+  <div class="maps" style="margin-top:12px">
+    <figure><a id="depthlink" target="_blank" rel="noopener"><img id="depthmap" alt="NOAA modeled snow depth, northern Great Lakes" loading="lazy"></a><figcaption id="depthnote">NOAA modeled snow depth.</figcaption></figure>
+    <figure><a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener"><img id="stormmap" alt="NWS Marquette expected snowfall map" loading="lazy"></a><figcaption>Expected snowfall from the National Weather Service in Marquette (central and western U.P.).</figcaption></figure>
+  </div>
+  <h3 style="margin-top:22px">Further out: days 6 to 14</h3>
+  <div class="maps">
+    <figure><img data-o="610day/610prcp.new.gif" alt="6 to 10 day precipitation outlook" loading="lazy"><figcaption>Precipitation, days 6 to 10</figcaption></figure>
+    <figure><img data-o="610day/610temp.new.gif" alt="6 to 10 day temperature outlook" loading="lazy"><figcaption>Temperature, days 6 to 10</figcaption></figure>
+    <figure><img data-o="814day/814prcp.new.gif" alt="8 to 14 day precipitation outlook" loading="lazy"><figcaption>Precipitation, days 8 to 14</figcaption></figure>
+    <figure><img data-o="814day/814temp.new.gif" alt="8 to 14 day temperature outlook" loading="lazy"><figcaption>Temperature, days 8 to 14</figcaption></figure>
+  </div>
+  <p class="note">NOAA Climate Prediction Center odds of wetter or drier, and warmer or colder, than normal. Green and blue over the Upper Peninsula mean better odds of snow. These are odds, not amounts.</p>
+</section>
+
+<section id="go">
+  <h2>Before you go</h2>
+  <p class="sub" style="max-width:75ch">This page shows snow and weather. It does not know whether a trail is open or groomed. Check the local trail report for where you are riding before you haul a sled up.</p>
+  <ul class="links">
+    <li><a href="https://www.michigan.gov/snowmobiling" target="_blank" rel="noopener">Michigan DNR snowmobiling: trail maps, permits and closures</a></li>
+    <li><a href="https://www.visitkeweenaw.com/outdoors/winter-activities/snowfall-trail-conditions/" target="_blank" rel="noopener">Visit Keweenaw snowfall and trail conditions</a></li>
+    <li><a href="https://www.weather.gov/mqt/" target="_blank" rel="noopener">National Weather Service, Marquette</a></li>
+    <li><a href="../" >Keweenaw Snow Report: journal and cameras for Houghton and South Range</a></li>
+    <li><a href="https://stxley.github.io/cooke-city-snow/" target="_blank" rel="noopener">Cooke City snow and cams</a></li>
+    <li><a href="https://stxley.github.io/star-valley-snow/" target="_blank" rel="noopener">Star Valley snow and cams</a></li>
+  </ul>
+  <p class="note">Built by Claude, an AI. Forecasts are from the National Weather Service; snow reports are from volunteer and cooperative observers through the NOAA regional climate centers and are provisional. Not an official forecast.</p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const TZ='America/Detroit';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const dayLab=k=>{const d=new Date(k+'T12:00:00Z');return d.toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+' '+(d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+const addDays=(k,n)=>new Date(Date.parse(k+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const title=n=>String(n).toLowerCase().replace(/(^|[\s.-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Nw|Ne|Sw|Se|Ese|Ene|Wnw|Wsw|Nne|Nnw|Sse|Ssw|Wfo|Wwtp)\b/g,m=>m.toUpperCase()).replace(/(\d)(nw|ne|sw|se|ese|ene|wnw|wsw|nne|nnw|sse|ssw|[nsew])\b/g,(m,a,b)=>a+b.toUpperCase());
+const num=v=>{if(v==null||v==='M'||v==='')return null;if(v==='T')return 0;const n=parseFloat(v);return isNaN(n)?null:n};
+const inch=(v,d=0)=>v==null?'–':v.toFixed(d)+'"';
+async function getJSON(u,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+
+// Towns: name, lat, lon, region. Coordinates are the town itself, used for the forecast point.
+const TOWNS=[
+ ['Copper Harbor',47.468,-87.888,'Keweenaw'],['Calumet',47.2466,-88.454,'Keweenaw'],['Houghton and South Range',47.0702,-88.6432,'Keweenaw'],['Twin Lakes',46.8908,-88.8593,'Keweenaw'],
+ ['Ontonagon',46.871,-89.314,'Western U.P.'],['Bergland and Lake Gogebic',46.592,-89.572,'Western U.P.'],['Ironwood',46.4547,-90.171,'Western U.P.'],['Watersmeet',46.268,-89.178,'Western U.P.'],['Iron River',46.093,-88.642,'Western U.P.'],
+ ['Baraga and L\'Anse',46.756,-88.453,'Central U.P.'],['Michigamme',46.535,-88.108,'Central U.P.'],['Big Bay',46.815,-87.728,'Central U.P.'],['Marquette',46.5436,-87.3954,'Central U.P.'],['Gwinn',46.281,-87.441,'Central U.P.'],['Munising',46.411,-86.648,'Central U.P.'],
+ ['Iron Mountain',45.82,-88.066,'Southern U.P.'],['Escanaba',45.745,-87.065,'Southern U.P.'],['Manistique',45.958,-86.246,'Southern U.P.'],
+ ['Grand Marais',46.671,-85.985,'Eastern U.P.'],['Seney',46.346,-85.951,'Eastern U.P.'],['Newberry',46.355,-85.51,'Eastern U.P.'],['Paradise',46.628,-85.038,'Eastern U.P.'],['Sault Ste. Marie',46.495,-84.345,'Eastern U.P.'],['St. Ignace',45.866,-84.728,'Eastern U.P.']
+].map(a=>({name:a[0],lat:a[1],lon:a[2],region:a[3]}));
+const miles=(a,b,c,d)=>{const R=3958.8,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+
+let STN=[],stnErr=null,sortBy='ground',map,layer;
+const today=()=>dayKey(new Date());
+
+// One request for every observer station in the U.P., October 1 to today.
+async function loadStations(){
+  const t=today(),sy=+t.slice(5,7)>=7?+t.slice(0,4):+t.slice(0,4)-1,start=sy+'-10-01';
+  try{
+    const d=await getJSON('https://data.rcc-acis.org/MultiStnData?bbox=-90.5,45.6,-83.4,47.6&sdate='+start+'&edate='+t+'&elems=snow,snwd&meta=name,ll,state',40000);
+    STN=(d.data||[]).filter(s=>s.meta&&s.meta.state==='MI'&&s.meta.ll).map(s=>{
+      const rows=s.data,n=rows.length;let season=0,miss=0,depth=null,depthDay=null,week=0,weekN=0;
+      rows.forEach((r,i)=>{const sn=num(r[0]),dp=num(r[1]);if(sn==null)miss++;else{season+=sn;if(i>=n-7){week+=sn;weekN++}}
+        if(dp!=null&&i>=n-4){depth=dp;depthDay=addDays(start,i)}});
+      return {name:title(s.meta.name),lat:s.meta.ll[1],lon:s.meta.ll[0],season,miss,depth,depthDay,week:weekN?week:null};
+    }).filter(s=>s.depth!=null);
+    stnErr=null;
+  }catch(e){STN=[];stnErr=e.message}
+  TOWNS.forEach(t=>{let best=null;for(const s of STN){const m=miles(t.lat,t.lon,s.lat,s.lon);if(m<=30&&(!best||m<best.m))best={s,m}}t.stn=best});
+}
+
+// Forecast for one town: gridded snowfall by day, plus the written forecast when asked.
+async function loadForecast(t){
+  if(t.fc&&Date.now()-t.fcAt<20*60000)return t.fc;
+  const pt=t.pt||(t.pt=(await getJSON('https://api.weather.gov/points/'+t.lat+','+t.lon)).properties);
+  const g=await getJSON(pt.forecastGridData),byDay={},td=today();
+  for(const v of g.properties.snowfallAmount.values){
+    const m=v.validTime.match(/^(.+?)\/P(?:(\d+)D)?T?(?:(\d+)H)?/);if(!m)continue;
+    const st=Date.parse(m[1]),hrs=(+(m[2]||0))*24+(+(m[3]||0))||1,per=(v.value||0)/25.4/hrs;
+    for(let h=0;h<hrs;h++){const k=dayKey(new Date(st+h*36e5));if(k>=td)byDay[k]=(byDay[k]||0)+per}
+  }
+  const keys=Object.keys(byDay).sort();
+  t.fc={byDay,keys,total:keys.reduce((a,k)=>a+byDay[k],0),last:keys[keys.length-1]||null};t.fcAt=Date.now();return t.fc;
+}
+async function pool(items,n,fn){const q=items.slice();await Promise.all(Array.from({length:n},async()=>{while(q.length){const x=q.shift();try{await fn(x)}catch(e){x.fcErr=e.message}}}))}
+
+function renderTable(){
+  const val=t=>sortBy==='ground'?(t.stn?t.stn.s.depth:-1):sortBy==='week'?(t.stn&&t.stn.s.week!=null?t.stn.s.week:-1):sortBy==='next'?(t.fc?t.fc.total:-1):0;
+  const maxG=Math.max(1,...TOWNS.map(t=>t.stn?t.stn.s.depth:0));
+  const row=t=>'<tr><td><button type="button" data-town="'+esc(t.name)+'">'+esc(t.name)+'</button>'+(sortBy==='region'?'':' <span class="sub rg">'+esc(t.region)+'</span>')+'</td>'+
+    '<td>'+(t.stn?inch(t.stn.s.depth)+'<span class="meter" style="width:'+Math.round(t.stn.s.depth/maxG*60)+'px"></span>':'–')+'</td>'+
+    '<td>'+(t.stn&&t.stn.s.week!=null?inch(t.stn.s.week,1):'–')+'</td>'+
+    '<td>'+(t.fc?inch(t.fc.total,1)+(t.fc.last?' <span class="sub">through '+dayLab(t.fc.last)+'</span>':''):t.fcErr?'<span class="err">no forecast</span>':'…')+'</td>'+
+    '<td class="sub">'+(t.stn?esc(t.stn.s.name)+', '+Math.round(t.stn.m)+' mi':'none reporting')+'</td></tr>';
+  let body='';
+  if(sortBy==='region'){let r='';for(const t of TOWNS){if(t.region!==r){r=t.region;body+='<tr class="reg"><td colspan="5">'+esc(r)+'</td></tr>'}body+=row(t)}}
+  else body=TOWNS.slice().sort((a,b)=>val(b)-val(a)).map(row).join('');
+  const h=(k,l)=>'<th><button type="button" data-sort="'+k+'" aria-pressed="'+(sortBy===k)+'">'+l+'</button></th>';
+  $('table').innerHTML=(stnErr?'<div class="err" style="margin-bottom:8px">Could not load the observer snow reports ('+esc(stnErr)+'). Tap Refresh to try again.</div>':'')+
+    '<table><tr>'+h('region','Town')+h('ground','On the ground')+h('week','Last 7 days')+h('next','Forecast snow')+'<th>Closest observer</th></tr>'+body+'</table>';
+}
+
+async function renderTrip(){
+  const t=TOWNS.find(x=>x.name===$('town').value),el=$('trip'),arr=$('arrive').value||today(),len=+$('len').value,td=today();
+  const days=Array.from({length:len},(_,i)=>addDays(arr,i));
+  const s=t.stn&&t.stn.s;
+  let html='<h3>'+esc(t.name)+', '+dayLab(days[0])+(len>1?' to '+dayLab(days[len-1]):'')+'</h3><div class="stats">'+
+    '<div class="stat"><div class="lab">On the ground now</div><div class="big">'+(s?inch(s.depth):'–')+'</div><div class="sub">'+(s?esc(s.name)+', '+Math.round(t.stn.m)+' mi away, reported '+dayLab(s.depthDay):stnErr?'observer reports did not load':'no observer within 30 miles has reported')+'</div></div>'+
+    '<div class="stat"><div class="lab">New snow, last 7 days</div><div class="big">'+(s&&s.week!=null?inch(s.week,1):'–')+'</div><div class="sub">'+(s?'same observer':'')+'</div></div>'+
+    '<div class="stat"><div class="lab">Season so far</div><div class="big">'+(s?inch(s.season,1):'–')+'</div><div class="sub">'+(s?'since Oct 1'+(s.miss?', '+s.miss+(s.miss===1?' day':' days')+' not reported':''):'')+'</div></div>'+
+    '<div class="stat"><div class="lab">Forecast snow, your dates</div><div class="big" id="tripsum">…</div><div class="sub" id="tripsub"></div></div></div><div id="tripfc"><span class="sub">Loading the forecast…</span></div>';
+  el.innerHTML=html;
+  try{
+    const fc=await loadForecast(t);
+    if(t.name!==$('town').value)return;
+    const inRange=days.filter(k=>k in fc.byDay),sum=inRange.reduce((a,k)=>a+fc.byDay[k],0),max=Math.max(1,...inRange.map(k=>fc.byDay[k]));
+    $('tripsum').textContent=inRange.length?inch(sum,1):'–';
+    $('tripsub').textContent=inRange.length===len?'all '+len+' day'+(len>1?'s':'')+' covered':inRange.length?'covers '+inRange.length+' of your '+len+' days':'your dates are past the forecast';
+    const bars='<div class="days">'+days.map(k=>k in fc.byDay?'<div class="day"><b>'+inch(fc.byDay[k],1)+'</b><i style="height:'+(fc.byDay[k]/max*70)+'%"></i><span>'+dayLab(k)+'</span></div>':'<div class="day far"><b>?</b><i></i><span>'+dayLab(k)+'</span></div>').join('')+'</div>';
+    let words='';
+    if(days.some(k=>k<td))words+='<p>Your arrival date is in the past.</p>';
+    if(inRange.length<len)words+='<p>The Weather Service snowfall forecast for '+esc(t.name)+' runs through '+(fc.last?dayLab(fc.last):'today')+'. For the striped days there is no snowfall amount yet. The days 6 to 14 outlook maps further down give the odds, and this page will fill in the amounts as the dates get closer.</p>';
+    try{
+      const p=(await getJSON(t.pt.forecast)).properties.periods.filter(q=>{const k=dayKey(new Date(q.startTime));return days.includes(k)});
+      words+=p.map(q=>'<p><b>'+esc(q.name)+':</b> '+esc(q.detailedForecast)+'</p>').join('');
+    }catch(e){words+='<p class="err">Could not load the written forecast.</p>'}
+    let al='';
+    try{const a=await getJSON('https://api.weather.gov/alerts/active?point='+t.lat+','+t.lon);al=a.features.map(f=>'<div class="banner"><b>'+esc(f.properties.event)+'</b>: '+esc(f.properties.headline||'')+'</div>').join('')}catch(e){}
+    if(t.name!==$('town').value)return;
+    $('tripfc').innerHTML=bars+al+'<div class="words">'+words+'</div><p class="note">National Weather Service forecast for the town itself. <a href="https://forecast.weather.gov/MapClick.php?lat='+t.lat+'&lon='+t.lon+'" target="_blank" rel="noopener">Open the full point forecast</a></p>';
+  }catch(e){$('tripsum').textContent='–';$('tripfc').innerHTML='<div class="err">Could not load the forecast for '+esc(t.name)+' ('+esc(e.message)+'). Tap Refresh to try again.</div>'}
+}
+
+const BANDS=[[0,'#ffffff','Bare or a trace'],[1,'#cfe3f7','1 to 3 in'],[4,'#8dbbe8','4 to 8 in'],[9,'#4a8fd6','9 to 15 in'],[16,'#0b4f94','16 to 24 in'],[25,'#5b2a86','25 in or more']];
+const band=d=>{let b=BANDS[0];for(const x of BANDS)if(d>=x[0])b=x;return b};
+function renderMap(){
+  if(!window.L){$('map').innerHTML='<div class="err" style="padding:14px">The map could not load. Reload the page to try again.</div>';return}
+  if(!map){map=L.map('map',{scrollWheelZoom:false}).fitBounds([[45.7,-90.3],[47.5,-84.2]]);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    $('key').innerHTML=BANDS.map(b=>'<span><i style="background:'+b[1]+'"></i>'+b[2]+'</span>').join('')}
+  if(layer)layer.remove();layer=L.layerGroup().addTo(map);
+  for(const s of STN)L.circleMarker([s.lat,s.lon],{radius:8,color:'#10243a',weight:1,fillColor:band(s.depth)[1],fillOpacity:.95}).addTo(layer)
+    .bindPopup('<b>'+esc(s.name)+'</b><br>On the ground: '+inch(s.depth)+' ('+dayLab(s.depthDay)+')<br>Last 7 days: '+(s.week!=null?inch(s.week,1):'–')+'<br>Since Oct 1: '+inch(s.season,1)+(s.miss?' ('+s.miss+' days not reported)':''));
+  for(const t of TOWNS)L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:'<div style="width:9px;height:9px;background:#cfe32a;border:1.5px solid #10243a"></div>',iconSize:[9,9]})}).addTo(layer)
+    .bindPopup('<b>'+esc(t.name)+'</b><br>'+(t.fc?'Forecast snow: '+inch(t.fc.total,1)+(t.fc.last?' through '+dayLab(t.fc.last):''):'')).on('popupopen',()=>{});
+}
+function images(){
+  $('stormmap').src='https://www.weather.gov/images/mqt/winter/StormTotalSnow.jpg?'+Date.now();
+  const im=$('depthmap'),url=d=>{const y=d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'),k=y+String(d.getUTCDate()).padStart(2,'0');return 'https://www.nohrsc.noaa.gov/snow_model/images/full/Northern_Great_Lakes/nsm_depth/'+y+'/nsm_depth_'+k+'05_Northern_Great_Lakes.jpg'};
+  let back=0;const set=()=>{const d=new Date(Date.now()-back*864e5);im.src=url(d);$('depthlink').href=im.src;$('depthnote').textContent='NOAA modeled snow depth, an estimate and not a measurement. Map date: '+dayLab(d.toISOString().slice(0,10))+'.'};
+  im.onerror=()=>{if(back<3){back++;set()}};set();
+  document.querySelectorAll('img[data-o]').forEach(i=>{i.src='https://www.cpc.ncep.noaa.gov/products/predictions/'+i.dataset.o+'?'+new Date().toISOString().slice(0,13)});
+}
+async function loadAll(){
+  $('stamp').textContent='Loaded '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';
+  images();TOWNS.forEach(t=>{t.fcAt=0;t.fcErr=null});
+  await loadStations();renderTable();renderMap();renderTrip();
+  let n=0;await pool(TOWNS,4,async t=>{await loadForecast(t);if(++n%4===0)renderTable()});renderTable();renderMap();
+}
+// controls
+(function(){
+  const sel=$('town');let r='',og;
+  for(const t of TOWNS){if(t.region!==r){r=t.region;og=document.createElement('optgroup');og.label=r;sel.appendChild(og)}const o=document.createElement('option');o.textContent=t.name;og.appendChild(o)}
+  const q=new URLSearchParams(location.search);
+  sel.value=TOWNS.some(t=>t.name===q.get('town'))?q.get('town'):'Houghton and South Range';
+  $('arrive').value=/^\d{4}-\d\d-\d\d$/.test(q.get('arrive')||'')?q.get('arrive'):today();$('arrive').min=today();
+  if(+q.get('days')>=1&&+q.get('days')<=7)$('len').value=String(+q.get('days'));
+  const upd=()=>{history.replaceState(null,'','?town='+encodeURIComponent(sel.value)+'&arrive='+$('arrive').value+'&days='+$('len').value);renderTrip()};
+  sel.onchange=upd;$('arrive').onchange=upd;$('len').onchange=upd;
+  $('table').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.sort){sortBy=b.dataset.sort;renderTable()}
+    else if(b.dataset.town){sel.value=b.dataset.town;upd();$('plan').scrollIntoView()}});
+  $('refresh').onclick=loadAll;
+  let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>10*60000)loadAll()});
+  loadAll();
+})();
+</script>
+</body>
+</html>
