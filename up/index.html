@@ -58,6 +58,12 @@ button,select,input{font:inherit;color:inherit}
 .leaflet-container{font-family:var(--body)}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin-top:12px;color:#c9d5da}
 .key span{display:inline-flex;align-items:center;gap:6px}.key i{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid #0f1b22;outline:1px solid #6b7d86}
+.zooms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.zooms span{color:#9fb1b9;font-size:14px;margin-right:4px}
+.zooms button{background:none;border:1px solid #47606d;color:#fff;border-radius:4px;padding:7px 12px;cursor:pointer;font-size:15px;font-weight:500}
+.zooms button[aria-pressed="true"]{background:var(--blaze);border-color:var(--blaze);color:var(--ink)}
+.key i.ln{width:22px;height:0;border:0;border-top:3px solid var(--blaze);border-radius:0;outline:0}.key i.ln.cl{border-top:3px dashed #ff8a80}.key i.dm{border-radius:0;background:var(--blaze);transform:rotate(45deg);width:10px;height:10px;outline:0}
+.closed{list-style:none;margin:8px 0 0;padding:0}.closed li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}.closed .tn{flex:none;margin-top:2px}
+.leaflet-popup-content{font-size:14.5px;line-height:1.45}
 .leaflet-popup-content button{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:7px 11px;cursor:pointer;margin-top:8px;font-weight:600}
 
 /* sections */
@@ -146,8 +152,10 @@ footer a{color:#fff}
     <span id="stamp"></span>
   </div>
   <div class="mapbox">
+    <div class="zooms" role="group" aria-label="Zoom the map to an area"><span>Zoom to</span><button type="button" data-zoom="all" aria-pressed="true">Whole U.P.</button><button type="button" data-zoom="kew">Keweenaw</button><button type="button" data-zoom="west">West</button><button type="button" data-zoom="central">Central</button><button type="button" data-zoom="east">East</button><button type="button" data-zoom="south">South</button></div>
     <div id="map" role="region" aria-label="Map of snow depth reports across the Upper Peninsula"></div>
     <div class="key" id="key"></div>
+    <div class="key"><span><i class="ln"></i>Open trail</span><span><i class="ln cl"></i>Closed trail</span><span><i class="dm"></i>Riding town</span><span>Tap anything on the map for details</span></div>
   </div>
 </div></header>
 
@@ -171,7 +179,7 @@ footer a{color:#fff}
 </div></section>
 
 <section id="ride"><div class="wrap">
-  <div class="sechead"><h2>Where to ride</h2><p>More than 3,000 miles of groomed trail cross the U.P. These are the areas riders travel for, and the rides each one is known for. Orange tags are trail numbers.</p></div>
+  <div class="sechead"><h2>Where to ride</h2><p><b id="miles">More than 3,000</b> miles of state-designated snowmobile trail cross the U.P. These are the areas riders travel for, and the rides each one is known for. Orange tags are trail numbers.</p></div>
   <div class="guide"><article class="rg-block"><header><h3>The Keweenaw</h3><div class="rstat"><b>270 in</b><span>average snowfall a year</span></div></header><p>The snowiest corner of the U.P., a ridge of old copper country pushed out into Lake Superior. The local club grooms more than 230 miles from Toivola to the tip.</p><ul><li><span class="tn" title="Trail 3">3</span> from Mohawk up and over Brockway Mountain into Copper Harbor, with the big lake on both sides.</li><li><span class="tn" title="Trail 134">134</span> the Mandan Trail out to High Rock Bay at the very end of the peninsula.</li><li>Ride your sled across the Portage Lake Lift Bridge between Houghton and Hancock.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Copper Harbor">Copper Harbor</button><button type="button" data-town="Calumet">Calumet</button><button type="button" data-town="Houghton and South Range">Houghton and South Range</button><button type="button" data-town="Twin Lakes">Twin Lakes</button></div></article><article class="rg-block"><header><h3>Big Snow Country</h3><div class="rstat"><b>200 in</b><span>average at Lake Gogebic</span></div></header><p>The western end: Lake Gogebic, the Porcupine Mountains and the Gogebic Range, tied into Wisconsin's trails to the south.</p><ul><li>The sled trail up to the Lake of the Clouds overlook in the Porcupine Mountains.</li><li>Bond Falls, the biggest of several waterfalls you can ride to.</li><li><span class="tn" title="Trail 160">160</span> about 25 miles from Ironwood to Superior Falls on Lake Superior.</li><li>The Lake Gogebic loop: around the 15-mile lake or straight across it when the ice is safe.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Bergland and Lake Gogebic">Bergland and Lake Gogebic</button><button type="button" data-town="Ontonagon">Ontonagon</button><button type="button" data-town="Ironwood">Ironwood</button><button type="button" data-town="Watersmeet">Watersmeet</button></div></article><article class="rg-block"><header><h3>Marquette and the Huron Mountains</h3></header><p>The biggest town in the U.P. and the wild country north and west of it. Easy lodging and food in town, long quiet miles toward Big Bay and Michigamme.</p><ul><li>The run north to Big Bay along the edge of the Huron Mountains.</li><li>Marquette as a hub: several groomed trails leave town in different directions.</li><li>West through Michigamme to connect with L'Anse, Baraga and the Keweenaw.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Marquette">Marquette</button><button type="button" data-town="Big Bay">Big Bay</button><button type="button" data-town="Michigamme">Michigamme</button><button type="button" data-town="Gwinn">Gwinn</button><button type="button" data-town="Baraga and L&#39;Anse">Baraga and L&#39;Anse</button></div></article><article class="rg-block"><header><h3>Munising and Pictured Rocks</h3><div class="rstat"><b>140 in</b><span>average at Munising</span></div></header><p>Sandstone cliffs, frozen waterfalls and a trail system that reaches Grand Marais, Seney and Marquette.</p><ul><li><span class="tn" title="Trail 8">8</span> and <span class="tn" title="Trail 422">422</span> to Miners Castle, the one sled route to the cliffs inside Pictured Rocks National Lakeshore.</li><li>Munising to Grand Marais and back, about 120 miles.</li><li>The Eben Ice Caves, a short walk from where you park the sled.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Munising">Munising</button><button type="button" data-town="Grand Marais">Grand Marais</button><button type="button" data-town="Seney">Seney</button></div></article><article class="rg-block"><header><h3>Paradise, Newberry and the Soo</h3></header><p>The eastern U.P.: Tahquamenon Falls, Whitefish Point and long straight miles through the pines.</p><ul><li>Tahquamenon Falls, about 10 miles from Paradise, with a brewery at the Upper Falls.</li><li>North from Paradise to the lighthouse at Whitefish Point.</li><li><span class="tn" title="Trail 8">8</span> west toward Crisp Point Lighthouse, two miles off the trail.</li><li>Sault Ste. Marie: more than 100 miles of local trail, and the I-500 race.</li></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Paradise">Paradise</button><button type="button" data-town="Newberry">Newberry</button><button type="button" data-town="Sault Ste. Marie">Sault Ste. Marie</button><button type="button" data-town="St. Ignace">St. Ignace</button></div></article><article class="rg-block"><header><h3>The southern U.P.</h3></header><p>Iron Mountain, Iron River, Escanaba and Manistique sit farther from Lake Superior, so snow is less of a sure thing. Check the live depth before you plan around it; the trails connect north to everything else.</p><ul></ul><div class="bases"><span>Check conditions in</span><button type="button" data-town="Iron Mountain">Iron Mountain</button><button type="button" data-town="Iron River">Iron River</button><button type="button" data-town="Escanaba">Escanaba</button><button type="button" data-town="Manistique">Manistique</button></div></article></div>
 </div></section>
 
@@ -191,7 +199,8 @@ footer a{color:#fff}
 </div></section>
 
 <section id="go"><div class="wrap">
-  <div class="sechead"><h2>Before you go</h2><p>The short list of things that catch first-time visitors. This site shows snow and weather; it does not know whether a trail is open or groomed, so read the local trail report too.</p></div>
+  <div class="sechead"><h2>Before you go</h2><p>The short list of things that catch first-time visitors. This site shows snow, weather and official closures. It does not know whether a trail has been groomed, so read the local trail report too.</p></div>
+  <div class="card" style="margin-bottom:26px"><h3 style="font-size:30px;margin-bottom:6px">Trails closed right now</h3><div id="closures"><span class="sub">Loading…</span></div><p class="note" id="closednote"></p></div>
   <dl class="facts">
     <div><dt>Trail season</dt><dd>Dec 1 to Mar 31<small>State trails open December 1. Grooming starts when there is enough snow.</small></dd></div>
     <div><dt>Michigan trail permit</dt><dd>$65<small>Required for residents and visitors, on top of your sled's registration. Good October 1 through September 30. The sticker goes above or below the headlight.</small></dd></div>
@@ -246,7 +255,7 @@ function bookLinks(t,arr,len){
 }
 const miles=(a,b,c,d)=>{const R=3958.8,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 
-let STN=[],stnErr=null,sortBy='ground',map,layer,towns,ctl,radar;
+let STN=[],stnErr=null,sortBy='ground',map,layer,towns,ctl,radar,trailLayer;
 const today=()=>dayKey(new Date());
 
 // One request for every observer station in the U.P., October 1 to today.
@@ -334,7 +343,7 @@ function renderMap(){
   if(!map){map=L.map('map',{scrollWheelZoom:false,zoomSnap:.25}).fitBounds([[45.75,-90.45],[47.5,-84.1]],{padding:[4,4]});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
     radar=L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?'+Math.floor(Date.now()/3e5),{opacity:.6,maxZoom:15,attribution:'Radar: NWS via Iowa Environmental Mesonet'});
-    ctl=L.control.layers(null,{'Radar right now':radar},{collapsed:false}).addTo(map);
+    ctl=L.control.layers(null,{'Radar right now':radar},{collapsed:window.innerWidth<700}).addTo(map);loadTrails();
 
     $('key').innerHTML=BANDS.map(b=>'<span><i style="background:'+b[1]+'"></i>'+b[2]+'</span>').join('')}
   if(layer){ctl.removeLayer(layer);ctl.removeLayer(towns);layer.remove();towns.remove()}
@@ -344,6 +353,25 @@ function renderMap(){
   for(const t of TOWNS)L.marker([t.lat,t.lon],{title:t.name,icon:L.divIcon({className:'',html:'<div style="width:13px;height:13px;background:#f2681c;border:2px solid #0f1b22;transform:rotate(45deg)"></div>',iconSize:[13,13]})}).addTo(towns)
     .bindPopup(()=>'<b>'+esc(t.name)+'</b><br>On the ground: '+(t.stn?inch(t.stn.s.depth)+' ('+esc(t.stn.s.name)+')':'no observer nearby')+'<br>Forecast snow: '+(t.fc?inch(t.fc.total,1)+(t.fc.last?' through '+dayLab(t.fc.last):''):'loading')+'<br><button type="button" data-town="'+esc(t.name)+'">Plan a trip here</button>');
   ctl.addOverlay(layer,'Snow depth reports');ctl.addOverlay(towns,'Riding towns');
+}
+const ZOOMS={all:[[45.75,-90.45],[47.5,-84.1]],kew:[[46.75,-89.1],[47.52,-87.6]],west:[[46.1,-90.45],[47.0,-88.9]],central:[[46.1,-88.6],[46.95,-86.3]],east:[[45.8,-86.3],[46.85,-84.1]],south:[[45.6,-88.8],[46.25,-86.0]]};
+async function loadTrails(){
+  try{
+    const d=await getJSON('trails.json?d='+today(),40000),ren=L.canvas({padding:.3,tolerance:8});
+    if(trailLayer){ctl.removeLayer(trailLayer);trailLayer.remove()}
+    trailLayer=L.layerGroup();
+    for(const t of d.trails){
+      const line=L.polyline(t.l,{renderer:ren,color:t.s?'#b3261e':'#f2681c',weight:t.s?3:2.2,opacity:.95,dashArray:t.s?'5 6':null}).addTo(trailLayer);
+      line.bindPopup('<b>'+(t.n?'Trail '+esc(t.n):'Connector trail')+'</b>'+(t.c?' · '+esc(t.c)+' County':'')+'<br>'+(t.s?'<span style="color:#b3261e;font-weight:600">'+esc(t.r)+'</span>'+(t.m?'<br>'+esc(t.m):''):'Open, per the Michigan DNR')+'<br><span style="color:#56666f">Says nothing about grooming or snow.</span>');
+    }
+    trailLayer.addTo(map);if(layer)layer.eachLayer(l=>l.bringToFront&&l.bringToFront());
+    ctl.addOverlay(trailLayer,'Snowmobile trails');
+    const seen={},closed=[];for(const t of d.trails)if(t.s){const k=t.n+'|'+t.c+'|'+t.m;if(!seen[k]){seen[k]=1;closed.push(t)}}
+    closed.sort((a,b)=>(+a.n||999)-(+b.n||999));
+    $('miles').textContent=d.miles.toLocaleString();
+    $('closures').innerHTML=closed.length?'<ul class="closed">'+closed.map(t=>'<li><span class="tn">'+(t.n?esc(t.n):'–')+'</span><div><b>'+esc(t.c)+' County</b>: '+esc(t.r.replace(/^Temporarily /,'').replace(/^./,c=>c.toUpperCase()))+(t.m?'<br><span class="sub">'+esc(t.m)+'</span>':'')+'</div></li>').join('')+'</ul>':'<p>No closures are listed right now.</p>';
+    $('closednote').textContent='From the Michigan DNR trail database, checked '+dayLab(d.fetched)+'. A trail not listed here is open on paper; that does not mean it has snow or has been groomed.';
+  }catch(e){$('closures').innerHTML='<div class="err">Could not load the trail lines and closures. Tap Refresh to try again.</div>'}
 }
 function images(){
   $('stormmap').src='https://www.weather.gov/images/mqt/winter/StormTotalSnow.jpg?'+Date.now();
@@ -368,7 +396,7 @@ function lead(){
 async function loadAll(){
   $('stamp').textContent='Updated '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';
   images();TOWNS.forEach(t=>{t.fcAt=0;t.fcErr=null});
-  await loadStations();renderTable();renderMap();renderTrip();lead();
+  await loadStations();renderTable();renderMap();renderTrip();lead();if(trailLayer)loadTrails();
   let n=0;await pool(TOWNS,4,async t=>{await loadForecast(t);if(++n%4===0)renderTable()});renderTable();renderMap();lead();
 }
 // controls
@@ -379,12 +407,13 @@ async function loadAll(){
   sel.value=TOWNS.some(t=>t.name===q.get('town'))?q.get('town'):'Houghton and South Range';
   $('arrive').value=/^\d{4}-\d\d-\d\d$/.test(q.get('arrive')||'')?q.get('arrive'):today();$('arrive').min=today();
   if(+q.get('days')>=1&&+q.get('days')<=7)$('len').value=String(+q.get('days'));
-  const upd=()=>{history.replaceState(null,'','?town='+encodeURIComponent(sel.value)+'&arrive='+$('arrive').value+'&days='+$('len').value);renderTrip()};
+  const upd=()=>{const tt=TOWNS.find(x=>x.name===sel.value);if(map&&tt)map.flyTo([tt.lat,tt.lon],9,{duration:.8});history.replaceState(null,'','?town='+encodeURIComponent(sel.value)+'&arrive='+$('arrive').value+'&days='+$('len').value);renderTrip()};
   sel.onchange=upd;$('arrive').onchange=upd;$('len').onchange=upd;
   document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.sort){sortBy=b.dataset.sort;renderTable()}
     else if(b.dataset.town){sel.value=b.dataset.town;upd();$('plan').scrollIntoView()}});
   $('refresh').onclick=loadAll;
+  document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{if(map)map.flyToBounds(ZOOMS[b.dataset.zoom],{duration:.8});document.querySelectorAll('[data-zoom]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>10*60000)loadAll()});
   loadAll();
 })();
