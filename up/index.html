@@ -58,6 +58,10 @@ main>section:first-of-type{border-top:0}
 .day span{color:var(--mute);margin-top:3px;line-height:1.15}
 .words{margin-top:14px;font-size:15px;border-left:3px solid var(--blue);padding-left:12px;max-width:75ch}
 .words p{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{display:inline-block;background:#fff;border:1px solid #9fb3c8;border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:500;font-size:14.5px}
+.chips a:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.leaflet-popup-content button{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;margin-top:6px;font-weight:600}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -111,8 +115,8 @@ ul.links{margin:8px 0 0;padding-left:18px;columns:2 300px}ul.links li{margin:4px
 </section>
 
 <section id="mapsec">
-  <h2>Snow on the ground, by observer</h2>
-  <p class="sub">Every Upper Peninsula observer station that has reported snow depth in the last four days. Tap a dot for its numbers. Squares are the 24 towns.</p>
+  <h2>Interactive snow map</h2>
+  <p class="sub">Every Upper Peninsula observer station that has reported snow depth in the last four days. Tap a dot for its numbers, or a square to plan a trip to that town. Use the box in the corner to turn on live radar. Pinch or use the buttons to zoom.</p>
   <div id="map" style="margin-top:12px"></div>
   <div class="key" id="key"></div>
 </section>
@@ -137,7 +141,7 @@ ul.links{margin:8px 0 0;padding-left:18px;columns:2 300px}ul.links li{margin:4px
   <h2>Before you go</h2>
   <p class="sub" style="max-width:75ch">This page shows snow and weather. It does not know whether a trail is open or groomed. Check the local trail report for where you are riding before you haul a sled up.</p>
   <ul class="links">
-    <li><a href="https://www.michigan.gov/snowmobiling" target="_blank" rel="noopener">Michigan DNR snowmobiling: trail maps, permits and closures</a></li>
+    <li><a href="https://www.michigan.gov/snowmobiling" target="_blank" rel="noopener">Michigan DNR snowmobiling: official trail maps, trail permits and closures</a></li>
     <li><a href="https://www.visitkeweenaw.com/outdoors/winter-activities/snowfall-trail-conditions/" target="_blank" rel="noopener">Visit Keweenaw snowfall and trail conditions</a></li>
     <li><a href="https://www.weather.gov/mqt/" target="_blank" rel="noopener">National Weather Service, Marquette</a></li>
     <li><a href="../" >Keweenaw Snow Report: journal and cameras for Houghton and South Range</a></li>
@@ -167,10 +171,20 @@ const TOWNS=[
  ['Baraga and L\'Anse',46.756,-88.453,'Central U.P.'],['Michigamme',46.535,-88.108,'Central U.P.'],['Big Bay',46.815,-87.728,'Central U.P.'],['Marquette',46.5436,-87.3954,'Central U.P.'],['Gwinn',46.281,-87.441,'Central U.P.'],['Munising',46.411,-86.648,'Central U.P.'],
  ['Iron Mountain',45.82,-88.066,'Southern U.P.'],['Escanaba',45.745,-87.065,'Southern U.P.'],['Manistique',45.958,-86.246,'Southern U.P.'],
  ['Grand Marais',46.671,-85.985,'Eastern U.P.'],['Seney',46.346,-85.951,'Eastern U.P.'],['Newberry',46.355,-85.51,'Eastern U.P.'],['Paradise',46.628,-85.038,'Eastern U.P.'],['Sault Ste. Marie',46.495,-84.345,'Eastern U.P.'],['St. Ignace',45.866,-84.728,'Eastern U.P.']
-].map(a=>({name:a[0],lat:a[1],lon:a[2],region:a[3]}));
+].map(a=>({name:a[0],lat:a[1],lon:a[2],region:a[3],place:({'Houghton and South Range':'Houghton','Bergland and Lake Gogebic':'Bergland','Baraga and L\'Anse':'L\'Anse'}[a[0]]||a[0])+', Michigan'}));
+const Q=encodeURIComponent;
+function bookLinks(t,arr,len){
+  const out=addDays(arr,len),g=q=>'https://www.google.com/maps/search/?api=1&query='+Q(q+' near '+t.place);
+  const L=[['Hotels and motels on these dates (Booking.com)','https://www.booking.com/searchresults.html?ss='+Q(t.place)+'&checkin='+arr+'&checkout='+out],
+    ['Cabins and houses on these dates (Vrbo)','https://www.vrbo.com/search?destination='+Q(t.place)+'&startDate='+arr+'&endDate='+out],
+    ['Cabins and houses on these dates (Airbnb)','https://www.airbnb.com/s/'+Q(t.place)+'/homes?checkin='+arr+'&checkout='+out],
+    ['Lodging on the map',g('snowmobile lodging')],['Sled rentals',g('snowmobile rental')],['Sled dealers and repair',g('snowmobile dealer repair')],['Gas',g('gas station')],['Food and drink',g('restaurants')],
+    ['Driving directions','https://www.google.com/maps/dir/?api=1&destination='+t.lat+','+t.lon]];
+  return '<h3 style="margin-top:18px">Book and find in '+esc(t.place.replace(', Michigan',''))+'</h3><div class="chips">'+L.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>').join('')+'</div><p class="note">These open a search on the other site for this town'+'. This page does not pick or rate any business.</p>';
+}
 const miles=(a,b,c,d)=>{const R=3958.8,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 
-let STN=[],stnErr=null,sortBy='ground',map,layer;
+let STN=[],stnErr=null,sortBy='ground',map,layer,towns,ctl,radar;
 const today=()=>dayKey(new Date());
 
 // One request for every observer station in the U.P., October 1 to today.
@@ -228,7 +242,7 @@ async function renderTrip(){
     '<div class="stat"><div class="lab">On the ground now</div><div class="big">'+(s?inch(s.depth):'–')+'</div><div class="sub">'+(s?esc(s.name)+', '+Math.round(t.stn.m)+' mi away, reported '+dayLab(s.depthDay):stnErr?'observer reports did not load':'no observer within 30 miles has reported')+'</div></div>'+
     '<div class="stat"><div class="lab">New snow, last 7 days</div><div class="big">'+(s&&s.week!=null?inch(s.week,1):'–')+'</div><div class="sub">'+(s?'same observer':'')+'</div></div>'+
     '<div class="stat"><div class="lab">Season so far</div><div class="big">'+(s?inch(s.season,1):'–')+'</div><div class="sub">'+(s?'since Oct 1'+(s.miss?', '+s.miss+(s.miss===1?' day':' days')+' not reported':''):'')+'</div></div>'+
-    '<div class="stat"><div class="lab">Forecast snow, your dates</div><div class="big" id="tripsum">…</div><div class="sub" id="tripsub"></div></div></div><div id="tripfc"><span class="sub">Loading the forecast…</span></div>';
+    '<div class="stat"><div class="lab">Forecast snow, your dates</div><div class="big" id="tripsum">…</div><div class="sub" id="tripsub"></div></div></div><div id="tripfc"><span class="sub">Loading the forecast…</span></div>'+bookLinks(t,arr,len);
   el.innerHTML=html;
   try{
     const fc=await loadForecast(t);
@@ -256,13 +270,18 @@ const band=d=>{let b=BANDS[0];for(const x of BANDS)if(d>=x[0])b=x;return b};
 function renderMap(){
   if(!window.L){$('map').innerHTML='<div class="err" style="padding:14px">The map could not load. Reload the page to try again.</div>';return}
   if(!map){map=L.map('map',{scrollWheelZoom:false}).fitBounds([[45.7,-90.3],[47.5,-84.2]]);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+    radar=L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?'+Math.floor(Date.now()/3e5),{opacity:.6,maxZoom:15,attribution:'Radar: NWS via Iowa Environmental Mesonet'});
+    ctl=L.control.layers(null,{'Radar right now':radar},{collapsed:false}).addTo(map);
+    $('map').addEventListener('click',e=>{const b=e.target.closest('button[data-town]');if(b){$('town').value=b.dataset.town;$('town').onchange();$('plan').scrollIntoView()}});
     $('key').innerHTML=BANDS.map(b=>'<span><i style="background:'+b[1]+'"></i>'+b[2]+'</span>').join('')}
-  if(layer)layer.remove();layer=L.layerGroup().addTo(map);
+  if(layer){ctl.removeLayer(layer);ctl.removeLayer(towns);layer.remove();towns.remove()}
+  layer=L.layerGroup().addTo(map);towns=L.layerGroup().addTo(map);
   for(const s of STN)L.circleMarker([s.lat,s.lon],{radius:8,color:'#10243a',weight:1,fillColor:band(s.depth)[1],fillOpacity:.95}).addTo(layer)
-    .bindPopup('<b>'+esc(s.name)+'</b><br>On the ground: '+inch(s.depth)+' ('+dayLab(s.depthDay)+')<br>Last 7 days: '+(s.week!=null?inch(s.week,1):'–')+'<br>Since Oct 1: '+inch(s.season,1)+(s.miss?' ('+s.miss+' days not reported)':''));
-  for(const t of TOWNS)L.marker([t.lat,t.lon],{icon:L.divIcon({className:'',html:'<div style="width:9px;height:9px;background:#cfe32a;border:1.5px solid #10243a"></div>',iconSize:[9,9]})}).addTo(layer)
-    .bindPopup('<b>'+esc(t.name)+'</b><br>'+(t.fc?'Forecast snow: '+inch(t.fc.total,1)+(t.fc.last?' through '+dayLab(t.fc.last):''):'')).on('popupopen',()=>{});
+    .bindPopup('<b>'+esc(s.name)+'</b><br>On the ground: '+inch(s.depth)+' ('+dayLab(s.depthDay)+')<br>Last 7 days: '+(s.week!=null?inch(s.week,1):'–')+'<br>Since Oct 1: '+inch(s.season,1)+(s.miss?' ('+s.miss+(s.miss===1?' day':' days')+' not reported)':''));
+  for(const t of TOWNS)L.marker([t.lat,t.lon],{title:t.name,icon:L.divIcon({className:'',html:'<div style="width:13px;height:13px;background:#cfe32a;border:2px solid #10243a"></div>',iconSize:[13,13]})}).addTo(towns)
+    .bindPopup(()=>'<b>'+esc(t.name)+'</b><br>On the ground: '+(t.stn?inch(t.stn.s.depth)+' ('+esc(t.stn.s.name)+')':'no observer nearby')+'<br>Forecast snow: '+(t.fc?inch(t.fc.total,1)+(t.fc.last?' through '+dayLab(t.fc.last):''):'loading')+'<br><button type="button" data-town="'+esc(t.name)+'">Plan a trip here</button>');
+  ctl.addOverlay(layer,'Snow depth reports');ctl.addOverlay(towns,'Riding towns');
 }
 function images(){
   $('stormmap').src='https://www.weather.gov/images/mqt/winter/StormTotalSnow.jpg?'+Date.now();
