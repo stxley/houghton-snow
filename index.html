@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Houghton and South Range snow and cams</title>
+<title>Keweenaw Snow Report: Houghton and South Range</title>
 <meta name="description" content="Live Houghton, Michigan webcams, measured snowfall and snow depth, and the National Weather Service snow forecast for Houghton, South Range and the Keweenaw.">
-<meta property="og:title" content="Houghton and South Range snow and cams">
+<meta property="og:title" content="Keweenaw Snow Report: Houghton and South Range">
 <meta property="og:description" content="Live webcams, measured snow and the snow forecast for Houghton and South Range, Michigan.">
 <meta name="theme-color" content="#0d1b24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,6 +121,11 @@ ul.links li{margin:4px 0}
 .svr b{font-size:16px}.svr span{font-size:13.5px}
 .down{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;color:var(--mute);font-size:13.5px;background:var(--slate2)}
 .bar span{white-space:normal;text-align:center;line-height:1.15}
+.entry{max-width:72ch}.entry+.entry{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1)}
+.entry .edate{color:var(--larch);font-size:14px;font-weight:600}
+.entry h3{font-family:"Zilla Slab",Georgia,serif;font-size:clamp(22px,3vw,30px);line-height:1.15;margin:4px 0 12px}
+.entry p{font-size:17px;line-height:1.62;margin:0 0 12px}
+.scroll{overflow-x:auto}.scroll table{min-width:640px}
 .mapimg{width:100%;max-width:820px;border-radius:8px;display:block}
 @media(max-width:600px){.grid3{grid-template-columns:1fr}}
 </style>
@@ -130,8 +135,8 @@ ul.links li{margin:4px 0}
   <div class="photo" role="img" aria-label="The Portage Lake Lift Bridge between Houghton and Hancock, lit at night"></div><div class="grade"></div><div class="scrim"></div>
   <canvas id="flakes"></canvas>
   <div class="herotext">
-    <h1>Houghton and South Range</h1>
-    <div class="tag">Twin Lakes, Toivola and the Keweenaw. Snow and cameras, live. <span id="stamp"></span></div>
+    <h1>Keweenaw Snow Report</h1>
+    <div class="tag">Houghton, South Range, Twin Lakes and Toivola. A daily journal, live snow numbers and cameras. <span id="stamp"></span></div>
     <div class="glance">
       <div id="g-now">Houghton County Airport: loading</div>
       <div id="g-depth">Atlantic Mine: loading</div>
@@ -143,12 +148,18 @@ ul.links li{margin:4px 0}
 </header>
 
 <nav class="jump" aria-label="Sections"><div class="in">
-  <a href="#now">Right now</a><a href="#cameras">Cameras</a><a href="#forecast">Forecast</a><a href="#measured">Snow depth</a><a href="#outlook">Outlook</a><a href="#sources">Sources</a>
+  <a href="#journal-sec">Journal</a><a href="#now">Right now</a><a href="#cameras">Cameras</a><a href="#forecast">Forecast</a><a href="#measured">Snow depth</a><a href="#season-sec">Season</a><a href="#outlook">Outlook</a><a href="#sources">Sources</a>
   <button id="refresh" type="button">Refresh</button>
 </div></nav>
 
 <main>
 <div id="alerts"></div>
+<section id="journal-sec">
+  <h2>Snow journal</h2>
+  <div class="panel" id="journal"><span class="sub">Loading…</span></div>
+  <p class="note">Written each morning by Claude, an AI, from National Weather Service forecasts and local observer reports. It is not an official forecast, and it is not a trail report. This page is built in the spirit of John Dee, whose Snow Central journal from the Keweenaw so many riders read every day.</p>
+</section>
+
 <section id="now">
   <h2>Right now at Houghton County Airport</h2>
   <div class="panel"><div id="now" class="sub">Loading…</div></div>
@@ -208,6 +219,12 @@ ul.links li{margin:4px 0}
   <h3 style="margin-top:22px">Snow depth map (NOAA snow model)</h3>
   <a href="https://www.nohrsc.noaa.gov/nsa/" target="_blank" rel="noopener"><img id="depthmap" alt="NOAA modeled snow depth, northern Great Lakes" class="mapimg"></a>
   <p class="note" id="depthnote">This map is a NOAA model estimate, not a measurement.</p>
+</section>
+
+<section id="season-sec">
+  <h2>The season so far</h2>
+  <div class="panel" id="season"><span class="sub">Loading…</span></div>
+  <p class="note">Added up from the same observer reports, starting October 1. Totals only count days the observer reported, so a station with many unreported days reads low.</p>
 </section>
 
 <section id="outlook">
@@ -405,8 +422,30 @@ async function obs(sid){
     if(sid==='US1MIHG0021'&&lastDepth&&window.scene)scene.setDepth(num(lastDepth[2]));
   }catch(e){el.innerHTML='<h3>'+esc(sid)+'</h3><div class="err">Could not load this station ('+esc(e.message)+').</div>'}
 }
+
+const longDate=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+async function journal(){
+  const el=$('journal');
+  try{
+    const d=await getJSON('journal.json?cb='+Date.now());const e=d.entries||[];if(!e.length)throw new Error('empty');
+    const one=x=>'<article class="entry"><div class="edate">'+esc(longDate(x.date))+'</div><h3>'+esc(x.title)+'</h3>'+x.body.map(p=>'<p>'+esc(p)+'</p>').join('')+'</article>';
+    el.innerHTML=one(e[0])+(e.length>1?'<details class="tbl"><summary>Earlier entries ('+(e.length-1)+')</summary>'+e.slice(1).map(one).join('')+'</details>':'');
+  }catch(err){el.innerHTML='<div class="err">Could not load the journal. Reload the page to try again.</div>'}
+}
+async function season(){
+  const el=$('season'),now=dayKey(new Date()),y=+now.slice(0,4),sy=+now.slice(5,7)>=7?y:y-1;
+  const rows=await Promise.all(OB.map(async sid=>{
+    try{
+      const d=await getJSON('https://data.rcc-acis.org/StnData?sid='+sid+'&sdate='+sy+'-10-01&edate='+now+'&elems=snow,snwd&meta=name');
+      let tot=0,miss=0,first=null,big=null,deep=null;
+      for(const r of d.data||[]){const s=num(r[1]),dp=num(r[2]);if(r[1]==='M')miss++;if(s){tot+=s;if(!first&&s>=0.1)first=r[0];if(!big||s>big[1])big=[r[0],s]}if(dp&&(!deep||dp>deep[1]))deep=[r[0],dp]}
+      return '<tr><td>'+esc(title(d.meta&&d.meta.name||sid))+'</td><td><b>'+tot.toFixed(1)+'"</b></td><td>'+(first?dayLab(first):'–')+'</td><td>'+(big?big[1].toFixed(1)+'" on '+dayLab(big[0]):'–')+'</td><td>'+(deep?deep[1].toFixed(0)+'" on '+dayLab(deep[0]):'–')+'</td><td>'+miss+'</td></tr>';
+    }catch(e){return '<tr><td>'+esc(sid)+'</td><td colspan="5">Could not load this station.</td></tr>'}
+  }));
+  el.innerHTML='<div class="scroll"><table><tr><th>Station</th><th>Snowfall since Oct 1</th><th>First measurable snow</th><th>Biggest day</th><th>Deepest snow cover</th><th>Days not reported</th></tr>'+rows.join('')+'</table></div>';
+}
 const FC=[['fc-sr','South Range',47.0702,-88.6432],['fc-ho','Houghton',47.1211,-88.5694],['fc-tl','Twin Lakes',46.8908,-88.8593],['fc-ca','Calumet',47.2466,-88.454]];
-function data(){FC.forEach(a=>forecast(...a));OB.forEach(obs);nowObs();alerts()}
+function data(){FC.forEach(a=>forecast(...a));OB.forEach(obs);nowObs();alerts();journal();season()}
 function loadAll(){
   decorate();cams();maps();outlooks();data();
   $('stamp').textContent='Loaded '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';
