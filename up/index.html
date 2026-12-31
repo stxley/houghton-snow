@@ -227,7 +227,7 @@ footer a{color:#fff}
   <div class="sechead"><h2>Maps and the longer outlook</h2><p>Past the 7-day forecast nobody can give you inches. These show the odds.</p></div>
   <div class="maps">
     <figure><a id="depthlink" target="_blank" rel="noopener"><img id="depthmap" alt="NOAA modeled snow depth, northern Great Lakes" loading="lazy"></a><figcaption id="depthnote">NOAA modeled snow depth.</figcaption></figure>
-    <figure><a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener"><img id="stormmap" alt="NWS Marquette expected snowfall map" loading="lazy"></a><figcaption>Expected snowfall from the National Weather Service in Marquette (central and western U.P.).</figcaption></figure>
+    <figure style="align-self:center"><figcaption style="font-size:16px;color:var(--ink)">Want forecast snow on a map? Use the <a href="#trackersec">snow tracker</a> above and tap "In the forecast". For storm-by-storm maps see the <a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener">National Weather Service Marquette winter page</a>.</figcaption></figure>
   </div>
   <div class="maps" style="margin-top:22px">
     <figure><img data-o="610day/610prcp.new.gif" alt="6 to 10 day precipitation outlook" loading="lazy"><figcaption>Precipitation, days 6 to 10</figcaption></figure>
@@ -466,7 +466,6 @@ async function saveTracker(share){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 function images(){
-  $('stormmap').src='https://www.weather.gov/images/mqt/winter/StormTotalSnow.jpg?'+Date.now();
   const im=$('depthmap'),url=d=>{const y=d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'),k=y+String(d.getUTCDate()).padStart(2,'0');return 'https://www.nohrsc.noaa.gov/snow_model/images/full/Northern_Great_Lakes/nsm_depth/'+y+'/nsm_depth_'+k+'05_Northern_Great_Lakes.jpg'};
   let back=0;const set=()=>{const d=new Date(Date.now()-back*864e5);im.src=url(d);$('depthlink').href=im.src;$('depthnote').textContent='NOAA modeled snow depth, an estimate and not a measurement. Map date: '+dayLab(d.toISOString().slice(0,10))+'.'};
   im.onerror=()=>{if(back<3){back++;set()}};set();

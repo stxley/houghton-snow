@@ -217,8 +217,7 @@ main>section{border-top:2px solid #d9e7f6}
     <div id="fc-ca"><h3>Calumet</h3><div class="sub">Loading…</div></div>
   </div>
   <p class="note">Daily totals add up the NWS gridded snowfall amounts by Eastern-time day, for as many days as the Marquette office has issued snow amounts (usually about three). Days past that show a dash, and tapping one still brings up the written forecast.</p>
-  <h3 style="margin-top:22px">Expected snowfall map, NWS Marquette</h3>
-  <a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener"><img id="stormmap" alt="NWS Marquette expected snowfall map" class="mapimg"></a>
+  <p class="note">For storm-by-storm snowfall maps, see the <a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener">National Weather Service Marquette winter page</a>. Their map image is only redrawn when a storm is on the way, so it is not shown here.</p>
 </section>
 
 <section id="measured">
@@ -350,7 +349,7 @@ const fresh=u=>u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now();
 function stills(){document.querySelectorAll('img[data-c]').forEach(i=>{i.src='https://www.mtu.edu/mtu_resources/php/webcams/cache/'+i.dataset.c+'.jpg?'+Date.now()});document.querySelectorAll('img[data-u]').forEach(i=>{const u=i.dataset.u;i.style.display='';const m=i.parentNode.querySelector('.down');if(m)m.remove();i.onerror=()=>{i.style.display='none';if(!i.parentNode.querySelector('.down'))i.insertAdjacentHTML('beforebegin','<div class="down">This camera is not sending a picture right now.</div>')};i.src=u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now()})}
 function cams(){stills();document.querySelectorAll('iframe[data-src]').forEach(f=>{f.src=fresh(f.dataset.src)})}
 function maps(){
-  $('stormmap').src='https://www.weather.gov/images/mqt/winter/StormTotalSnow.jpg?'+Date.now();
+
   const im=$('depthmap'),url=d=>{const y=d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'),k=y+String(d.getUTCDate()).padStart(2,'0');return 'https://www.nohrsc.noaa.gov/snow_model/images/full/Northern_Great_Lakes/nsm_depth/'+y+'/nsm_depth_'+k+'05_Northern_Great_Lakes.jpg'};
   let back=0;const set=()=>{const d=new Date(Date.now()-back*864e5);im.src=url(d);$('depthnote').textContent='This map is a NOAA model estimate, not a measurement. Map date: '+dayLab(d.toISOString().slice(0,10))+'.'};
   im.onerror=()=>{if(back<3){back++;set()}};set();
