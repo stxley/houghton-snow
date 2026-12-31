@@ -1,7 +1,7 @@
-name: Update trail lines and closures
+name: Update trail lines, closures and storm map date
 on:
   schedule:
-    - cron: '17 9,21 * * *'
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,9 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/trails.py
+      - run: python3 tools/trails.py || true
+      - run: python3 tools/stormmap.py || true
       - run: |
           git config user.name "trail-bot"
           git config user.email "trail-bot@users.noreply.github.com"
-          git add up/trails.json
-          git diff --cached --quiet || (git commit -m "Update trail lines and closures" && git push)
+          git add up/trails.json stormmap.json
+          git diff --cached --quiet || (git commit -m "Update trail lines, closures and storm map date" && git push)

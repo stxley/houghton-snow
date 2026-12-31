@@ -227,7 +227,8 @@ footer a{color:#fff}
   <div class="sechead"><h2>Maps and the longer outlook</h2><p>Past the 7-day forecast nobody can give you inches. These show the odds.</p></div>
   <div class="maps">
     <figure><a id="depthlink" target="_blank" rel="noopener"><img id="depthmap" alt="NOAA modeled snow depth, northern Great Lakes" loading="lazy"></a><figcaption id="depthnote">NOAA modeled snow depth.</figcaption></figure>
-    <figure style="align-self:center"><figcaption style="font-size:16px;color:var(--ink)">Want forecast snow on a map? Use the <a href="#trackersec">snow tracker</a> above and tap "In the forecast". For storm-by-storm maps see the <a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener">National Weather Service Marquette winter page</a>.</figcaption></figure>
+    <figure id="stormwrap" hidden><a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener"><img id="stormimg" alt="NWS Marquette expected snowfall map"></a><figcaption>Expected snowfall from the National Weather Service in Marquette. <span id="stormwhen"></span></figcaption></figure>
+    <figure style="align-self:center"><figcaption style="font-size:16px;color:var(--ink)">Want forecast snow on a map? Use the <a href="#trackersec">snow tracker</a> above and tap "In the forecast". The Weather Service storm map shows up here on its own whenever Marquette issues a current one.</figcaption></figure>
   </div>
   <div class="maps" style="margin-top:22px">
     <figure><img data-o="610day/610prcp.new.gif" alt="6 to 10 day precipitation outlook" loading="lazy"><figcaption>Precipitation, days 6 to 10</figcaption></figure>
@@ -465,7 +466,15 @@ async function saveTracker(share){
   if(share&&navigator.canShare){const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'U.P. snow tracker',text:METRICS[metric][0]+' across the U.P.'});return}catch(e){if(e.name==='AbortError')return}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
+
+async function stormMap(base){
+  const w=$('stormwrap');if(!w)return;
+  try{const d=await getJSON(base+'stormmap.json?cb='+Date.now()),age=(Date.now()-Date.parse(d.modified))/36e5;
+    if(age>=0&&age<60){$('stormimg').src=d.url+'?'+Date.parse(d.modified);$('stormwhen').textContent='Redrawn by the Weather Service '+new Date(d.modified).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';w.hidden=false}else w.hidden=true}
+  catch(e){w.hidden=true}
+}
 function images(){
+  stormMap('../');
   const im=$('depthmap'),url=d=>{const y=d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'),k=y+String(d.getUTCDate()).padStart(2,'0');return 'https://www.nohrsc.noaa.gov/snow_model/images/full/Northern_Great_Lakes/nsm_depth/'+y+'/nsm_depth_'+k+'05_Northern_Great_Lakes.jpg'};
   let back=0;const set=()=>{const d=new Date(Date.now()-back*864e5);im.src=url(d);$('depthlink').href=im.src;$('depthnote').textContent='NOAA modeled snow depth, an estimate and not a measurement. Map date: '+dayLab(d.toISOString().slice(0,10))+'.'};
   im.onerror=()=>{if(back<3){back++;set()}};set();

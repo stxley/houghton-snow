@@ -217,7 +217,7 @@ main>section{border-top:2px solid #d9e7f6}
     <div id="fc-ca"><h3>Calumet</h3><div class="sub">Loading…</div></div>
   </div>
   <p class="note">Daily totals add up the NWS gridded snowfall amounts by Eastern-time day, for as many days as the Marquette office has issued snow amounts (usually about three). Days past that show a dash, and tapping one still brings up the written forecast.</p>
-  <p class="note">For storm-by-storm snowfall maps, see the <a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener">National Weather Service Marquette winter page</a>. Their map image is only redrawn when a storm is on the way, so it is not shown here.</p>
+  <div id="stormwrap" hidden><h3 style="margin-top:22px">Expected snowfall map, NWS Marquette</h3><a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener"><img id="stormimg" class="mapimg" alt="NWS Marquette expected snowfall map"></a><p class="note" id="stormwhen"></p></div><p class="note">For storm-by-storm snowfall maps, see the <a href="https://www.weather.gov/mqt/winter" target="_blank" rel="noopener">National Weather Service Marquette winter page</a>. Their map is only redrawn when a storm is on the way, so it appears here on its own when there is a current one.</p>
 </section>
 
 <section id="measured">
@@ -437,6 +437,13 @@ async function obs(sid){
   }catch(e){el.innerHTML='<h3>'+esc(sid)+'</h3><div class="err">Could not load this station ('+esc(e.message)+').</div>'}
 }
 
+async function stormMap(base){
+  const w=$('stormwrap');if(!w)return;
+  try{const d=await getJSON(base+'stormmap.json?cb='+Date.now()),age=(Date.now()-Date.parse(d.modified))/36e5;
+    if(age>=0&&age<60){$('stormimg').src=d.url+'?'+Date.parse(d.modified);$('stormwhen').textContent='Redrawn by the Weather Service '+new Date(d.modified).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';w.hidden=false}else w.hidden=true}
+  catch(e){w.hidden=true}
+}
+
 const longDate=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 async function journal(){
   const el=$('journal');
@@ -459,7 +466,7 @@ async function season(){
   el.innerHTML='<div class="scroll"><table><tr><th>Station</th><th>Snowfall since Oct 1</th><th>First measurable snow</th><th>Biggest day</th><th>Deepest snow cover</th><th>Days not reported</th></tr>'+rows.join('')+'</table></div>';
 }
 const FC=[['fc-sr','South Range',47.0702,-88.6432],['fc-ho','Houghton',47.1211,-88.5694],['fc-tl','Twin Lakes',46.8908,-88.8593],['fc-ca','Calumet',47.2466,-88.454]];
-function data(){FC.forEach(a=>forecast(...a));OB.forEach(obs);nowObs();alerts();journal();season()}
+function data(){FC.forEach(a=>forecast(...a));OB.forEach(obs);nowObs();alerts();journal();season();stormMap('')}
 function loadAll(){
   decorate();cams();maps();outlooks();data();
   $('stamp').textContent='Loaded '+new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' your time.';
